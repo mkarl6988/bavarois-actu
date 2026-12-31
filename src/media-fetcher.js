@@ -8,7 +8,8 @@ const UA = "BavaroisActuBot/1.0 (https://instagram.com/bavarois.actu; editorial-
 
 const ALLOWED_LICENSE_RE = /^(cc0|public domain|pd|cc[- ]by(\s|\-sa)?(\s[\d.]+)?)$/i;
 const FORBIDDEN_LICENSE_RE = /(nc|nd|fair use|non-free|copyright|restricted|all rights reserved)/i;
-const BAD_TITLE_RE = /(statue|signature|autograph|logo|crest|flag|map|diagram|coat of arms|jersey|shirt|kit|svg|icon|medal)/i;
+const BAD_TITLE_RE = /(statue|signature|autograph|logo|crest|flag|map|diagram|coat of arms|jersey|shirt|kit|svg|icon|medal|soldier|general|military|army|war|wwii|19[0-9]{2}|18[0-9]{2}|painting|bust|grave|tomb)/i;
+const FOOTBALL_CONTEXT_RE = /(football|soccer|fußball|fussball|bundesliga|bayern|champions league|striker|midfielder|defender|goalkeeper|winger|forward|manager|coach|trainer|spieler|premier league|la liga|serie a|ligue 1|national team|uefa|fifa)/i;
 
 const localCache = new Map();
 const remoteCache = new Map();
@@ -47,6 +48,16 @@ function cleanArtist(raw = "") {
     .replace(/\(talk\)/gi, "")
     .trim()
     .slice(0, 32);
+}
+
+function normalizeName(s = "") {
+  return String(s)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function loadLocalAsset(key) {
@@ -102,6 +113,8 @@ async function inspectCommonsFile(fileTitle) {
   const meta = info.extmetadata || {};
   const license = meta.LicenseShortName?.value || "";
   if (!isFreeLicense(license)) return null;
+  const desc = `${page.title || ""} ${meta.ImageDescription?.value || ""} ${meta.Categories?.value || ""}`;
+  if (BAD_TITLE_RE.test(page.title || "")) return null;
   const artist = cleanArtist(meta.Artist?.value || "Wikimedia Commons");
   return {
     title: page.title || fileTitle,
@@ -109,15 +122,22 @@ async function inspectCommonsFile(fileTitle) {
     height: info.height || 0,
     license,
     artist,
+    desc,
     url: info.thumburl || info.url,
   };
 }
 
-async function searchCommonsPortrait(personName) {
+/**
+ * Recherche strictement filtree sur Wikimedia Commons :
+ * exige le nom EXACT dans le titre/fichier + contexte football/recent (jamais d'homonyme historique).
+ */
+async function searchCommonsFootballPortrait(personName) {
+  const normTarget = normalizeName(personName);
+  const query = `"${personName}"`;
   const u =
     "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
-    encodeURIComponent(personName) +
-    "&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1280&format=json";
+    encodeURIComponent(query) +
+    "&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1280&format=json";
   const r = await fetch(u, { signal: AbortSignal.timeout(8000), headers: { "User-Agent": UA } });
   if (!r.ok) return null;
   const d = await r.json();
@@ -128,14 +148,23 @@ async function searchCommonsPortrait(personName) {
     if (!info) continue;
     const title = page.title || "";
     if (!/\.(jpe?g|png|webp)$/i.test(title) || BAD_TITLE_RE.test(title)) continue;
+
+    // Le titre du fichier doit contenir exactement "prenom nom" dans le bon ordre (anti-homonyme)
+    const normTitle = normalizeName(title);
+    if (!normTitle.includes(normTarget)) continue;
+
     const meta = info.extmetadata || {};
     const license = meta.LicenseShortName?.value || "";
     if (!isFreeLicense(license)) continue;
     if ((info.width || 0) < 800 || (info.height || 0) < 800) continue;
 
-    // Prefer portrait / recent photos
+    // Verification stricte de contexte football / categorie Wikimedia
+    const metaText = `${title} ${meta.ImageDescription?.value || ""} ${meta.Categories?.value || ""} ${meta.DateTimeOriginal?.value || ""}`;
+    if (/(18[0-9]{2}|19[0-8][0-9]|military|soldier|officer|general|wwii)/i.test(metaText)) continue;
+    if (!FOOTBALL_CONTEXT_RE.test(metaText)) continue;
+
     const isPortrait = info.height >= info.width ? 25 : 0;
-    const yearMatch = title.match(/20(2[2-9])/);
+    const yearMatch = metaText.match(/20(2[2-9])/);
     const recency = yearMatch ? Number(yearMatch[1]) : 0;
     candidates.push({
       score: isPortrait + recency + Math.min(20, Math.floor((info.width || 0) / 250)),
@@ -154,7 +183,8 @@ async function searchCommonsPortrait(personName) {
 
 /**
  * Recherche une vraie photo haute resolution sous licence libre (CC0 / CC BY / CC BY-SA)
- * pour un joueur ou entraineur via Wikipedia + Wikimedia Commons.
+ * pour un joueur ou entraineur de football via Wikipedia + Wikimedia Commons.
+ * Verifie systematiquement que la personne est bien un footballeur/entraineur (anti-homonyme).
  */
 export async function fetchLicensedPersonPhoto(personName) {
   const clean = String(personName || "").trim();
@@ -163,19 +193,26 @@ export async function fetchLicensedPersonPhoto(personName) {
   if (remoteCache.has(cacheKey)) return remoteCache.get(cacheKey);
 
   let chosen = null;
+  let verifiedFootballerPage = false;
 
-  // 1. Chercher la photo principale Wikipedia (EN puis DE)
+  // 1. Verifier la page Wikipedia (EN puis DE) + confirmer contexte football dans le resume
   for (const lang of ["en", "de"]) {
     try {
       const u =
         `https://${lang}.wikipedia.org/w/api.php?action=query&titles=` +
         encodeURIComponent(clean) +
-        "&prop=pageimages&piprop=original|name&redirects=1&format=json";
+        "&prop=pageimages|extracts&exintro=1&explaintext=1&exchars=320&piprop=original|name&redirects=1&format=json";
       const r = await fetch(u, { signal: AbortSignal.timeout(8000), headers: { "User-Agent": UA } });
       if (!r.ok) continue;
       const d = await r.json();
       const page = Object.values(d.query?.pages || {})[0];
-      if (page?.pageimage && !BAD_TITLE_RE.test(page.pageimage)) {
+      if (!page || page.missing !== undefined) continue;
+
+      const extract = page.extract || "";
+      if (!FOOTBALL_CONTEXT_RE.test(extract)) continue;
+      verifiedFootballerPage = true;
+
+      if (page.pageimage && !BAD_TITLE_RE.test(page.pageimage)) {
         const meta = await inspectCommonsFile(`File:${page.pageimage}`);
         if (meta && meta.width >= 800 && meta.height >= 800) {
           chosen = meta;
@@ -183,14 +220,14 @@ export async function fetchLicensedPersonPhoto(personName) {
         }
       }
     } catch {
-      // continue to fallback
+      // continue
     }
   }
 
-  // 2. Fallback haute definition sur Wikimedia Commons si pageimage absent ou trop petit
-  if (!chosen) {
+  // 2. Fallback strict sur Wikimedia Commons (uniquement si nom exact + contexte football)
+  if (!chosen && verifiedFootballerPage) {
     try {
-      chosen = await searchCommonsPortrait(clean);
+      chosen = await searchCommonsFootballPortrait(clean);
     } catch {
       chosen = null;
     }
@@ -220,14 +257,13 @@ export async function fetchLicensedPersonPhoto(personName) {
 
 /**
  * Resout automatiquement la meilleure vraie photo libre de droits pour une proposition :
- * - Vraie photo du joueur / entraineur si l'actu porte sur une personne precise
- * - Vraie photo de l'Allianz Arena sinon (ou si le joueur n'a pas encore de photo libre HD)
+ * - Vraie photo du joueur / entraineur si l'actu porte sur un footballeur identifie et verifie
+ * - Vraie photo de l'Allianz Arena sinon (jamais d'homonyme ni de photo protegee)
  */
 export async function resolveProposalPhoto(proposal) {
   const cat = String(proposal.category || "").toUpperCase();
   const m = proposal.visualMeta || {};
 
-  // Sur MATCHDAY, COMPOSITION, RESULTAT : on privilegie toujours la vraie Allianz Arena
   const stadiumOnlyCats = new Set(["MATCHDAY", "COMPOSITION", "RÉSULTAT"]);
   if (stadiumOnlyCats.has(cat)) {
     return getAllianzFallback(cat);
