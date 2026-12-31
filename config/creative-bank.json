@@ -1,0 +1,224 @@
+{
+  "feedBank": [
+    {
+      "id": "creative_quiz_muller_756",
+      "scheduledDate": "2027-01-01",
+      "template": "QUIZ",
+      "series": "LE LABO SÄBENER #01",
+      "badge": "QUIZ HISTOIRE DU BAYERN",
+      "kicker": "NIVEAU INTERMÉDIAIRE • RECORDS DU CLUB",
+      "headline": "Combien de matchs officiels Thomas Müller a-t-il joués avec le Bayern ?",
+      "highlightWord": "Thomas Müller",
+      "choices": [
+        { "letter": "A", "label": "709 matchs" },
+        { "letter": "B", "label": "732 matchs" },
+        { "letter": "C", "label": "756 matchs" },
+        { "letter": "D", "label": "784 matchs" }
+      ],
+      "correctAnswer": "C (756 matchs officiels)",
+      "ctaLine": "Donne ta réponse (A, B, C ou D) en commentaire avant de lire l'explication en légende.",
+      "photoSubject": "",
+      "suggestedTimeCet": "18h00 CET",
+      "sourceSummary": "FC Bayern • Archives officielles",
+      "sourceUrls": ["https://en.wikipedia.org/wiki/Thomas_M%C3%BCller"],
+      "captionFr": "Record absolu de l'histoire du FC Bayern. Sans regarder sur Google, tu as le chiffre exact ?\n\nRéponds A, B, C ou D en commentaire avant de lire la suite 👇\n.\n.\n.\nRéponse : C (756 matchs officiels). Thomas Müller a effacé l'ancien record de Sepp Maier (709 rencontres) en août 2024 pour laisser une marque qui risque de tenir des décennies.\n\nQuel est ton plus beau souvenir de Müller avec le Bayern ?\n\n#FCBayern #ThomasMuller #BayernMunich #MiaSanMia #QuizFoot #BavaroisActu"
+    },
+    {
+      "id": "creative_duel_musiala_olise",
+      "scheduledDate": "2027-01-02",
+      "template": "DUEL",
+      "series": "LE DUEL DE LA SÜDKURVE",
+      "badge": "QUI EST LE MEILLEUR ?",
+      "headline": "Jamal Musiala vs Michael Olise",
+      "playerLeft": {
+        "name": "Jamal Musiala",
+        "first": "JAMAL",
+        "last": "MUSIALA",
+        "statHtml": "Meneur de jeu • <strong>Dribble &amp; percussion</strong>"
+      },
+      "playerRight": {
+        "name": "Michael Olise",
+        "first": "MICHAEL",
+        "last": "OLISE",
+        "statHtml": "<strong>15 buts • 19 passes</strong> (Bundesliga 25-26)"
+      },
+      "question": "Si tu dois bâtir l'attaque du Bayern autour d'un seul des deux ?",
+      "cta": "Vote en comm'",
+      "suggestedTimeCet": "18h30 CET",
+      "sourceSummary": "Bundesliga • StatMuse",
+      "sourceUrls": ["https://www.bundesliga.com"],
+      "captionFr": "Deux talents majeurs de l'attaque bavaroise, deux styles différents.\n\nD'un côté, Jamal Musiala et sa capacité à éliminer dans les petits espaces. De l'autre, Michael Olise, auteur de 15 buts et 19 passes décisives en Bundesliga la saison dernière.\n\nSi tu ne pouvais construire ton projet offensif autour que d'un seul des deux, tu choisis qui et pourquoi ?\n\n#FCBayern #Musiala #Olise #BayernMunich #MiaSanMia #BavaroisActu"
+    },
+    {
+      "id": "creative_intrus_ucl_01",
+      "scheduledDate": "2027-01-03",
+      "template": "INTRUS",
+      "series": "CHASSE À L'INTRUS #01",
+      "badge": "TROUVE L'INTRUS",
+      "headline": "Trois ont un point commun historique. Pas le quatrième.",
+      "highlightWord": "historique",
+      "subheadline": "Dis-nous qui est l'intrus (01, 02, 03 ou 04) et surtout POURQUOI en commentaire.",
+      "hint": "Ligue des champions",
+      "players": [
+        { "num": "01", "name": "Arjen Robben" },
+        { "num": "02", "name": "Franck Ribéry" },
+        { "num": "03", "name": "Philipp Lahm" },
+        { "num": "04", "name": "Harry Kane" }
+      ],
+      "correctAnswer": "04 — Harry Kane (les trois autres ont remporté la Ligue des champions avec le Bayern en 2013)",
+      "suggestedTimeCet": "17h30 CET",
+      "sourceSummary": "UEFA.com • Archives FC Bayern",
+      "sourceUrls": ["https://www.uefa.com"],
+      "captionFr": "Chasse à l'intrus #01 : trois de ces joueurs partagent un exploit historique sous le maillot du Bayern. Le quatrième pas encore.\n\nBalance le numéro de l'intrus + la raison en commentaire 👇\n\n#FCBayern #BayernMunich #Robben #Ribery #Lahm #HarryKane #MiaSanMia #BavaroisActu"
+    },
+    {
+      "id": "creative_budget_100m_01",
+      "scheduledDate": "2027-01-04",
+      "template": "BUDGET",
+      "series": "LE TRIO À 100M€",
+      "badge": "BUDGET : 100 M€",
+      "headline": "Construis ton trio sans dépasser 100M€",
+      "rows": [
+        {
+          "role": "ATTAQUANT / MENEUR",
+          "items": [
+            { "name": "Robert Lewandowski", "display": "Lewandowski", "price": "50M€" },
+            { "name": "Harry Kane", "display": "Harry Kane", "price": "45M€" },
+            { "name": "Jamal Musiala", "display": "Jamal Musiala", "price": "35M€" }
+          ]
+        },
+        {
+          "role": "AILIER",
+          "items": [
+            { "name": "Arjen Robben", "display": "Arjen Robben", "price": "40M€" },
+            { "name": "Franck Ribéry", "display": "Franck Ribéry", "price": "40M€" },
+            { "name": "Michael Olise", "display": "Michael Olise", "price": "30M€" }
+          ]
+        },
+        {
+          "role": "DÉFENSE / GARDIEN",
+          "items": [
+            { "name": "Manuel Neuer", "display": "Manuel Neuer", "price": "35M€" },
+            { "name": "Philipp Lahm", "display": "Philipp Lahm", "price": "35M€" },
+            { "name": "Joshua Kimmich", "display": "Joshua Kimmich", "price": "25M€" }
+          ]
+        }
+      ],
+      "suggestedTimeCet": "18h00 CET",
+      "sourceSummary": "Jeu communautaire @bavarois.actu",
+      "sourceUrls": ["https://fcbayern.com"],
+      "captionFr": "Tu as 100 millions d'euros, pas un euro de plus. Tu dois choisir 1 joueur par ligne.\n\nAttention : impossible de cumuler les 3 plus chers, il va falloir faire des choix tactiques.\n\nDonne ton trio + le total exact en commentaire (et envoie ce post à un pote fan du Bayern pour voir ses choix) !\n\n#FCBayern #BayernMunich #MiaSanMia #Football #BavaroisActu"
+    },
+    {
+      "id": "creative_devine_kimmich_32_6",
+      "scheduledDate": "2027-01-07",
+      "template": "DEVINE_NUMEROS",
+      "series": "LA BOÎTE À NUMÉROS #01",
+      "badge": "DEVINE LE JOUEUR",
+      "headline": "Qui a porté ces deux numéros au Bayern ?",
+      "highlightWord": "deux numéros",
+      "numbers": ["#32", "#6"],
+      "clues": [
+        "Arrivé au FC Bayern à l'été 2015 en provenance de Leipzig / Stuttgart.",
+        "A porté le numéro 32 pendant cinq saisons avant de reprendre le n°6 en 2020-21.",
+        "Passeur décisif sur le but du titre en finale de Ligue des champions 2020.",
+        "Aussi à l'aise au milieu de terrain qu'au poste de latéral droit."
+      ],
+      "correctAnswer": "Joshua Kimmich",
+      "suggestedTimeCet": "18h00 CET",
+      "sourceSummary": "FC Bayern • Archives maillots",
+      "sourceUrls": ["https://www.fcbayern.com"],
+      "captionFr": "À quel indice tu as trouvé ?\n\nDu n°32 à ses débuts jusqu'au n°6 repris après le départ de Thiago : un pilier du Bayern moderne.\n\nÉcris le nom du joueur et le numéro de l'indice qui t'a mis sur la voie en commentaire 👇\n\n#FCBayern #BayernMunich #QuizFoot #MiaSanMia #BavaroisActu"
+    },
+    {
+      "id": "creative_quiz_robben_89",
+      "scheduledDate": "2027-01-10",
+      "template": "QUIZ",
+      "series": "LE LABO SÄBENER #02",
+      "badge": "QUIZ LIGUE DES CHAMPIONS",
+      "kicker": "FINALE DE WEMBLEY • 25 MAI 2013",
+      "headline": "À quelle minute Arjen Robben inscrit-il le but du titre contre Dortmund ?",
+      "highlightWord": "Arjen Robben",
+      "choices": [
+        { "letter": "A", "label": "78e minute" },
+        { "letter": "B", "label": "84e minute" },
+        { "letter": "C", "label": "89e minute" },
+        { "letter": "D", "label": "90e+2" }
+      ],
+      "correctAnswer": "C (89e minute)",
+      "ctaLine": "Réponds A, B, C ou D en commentaire avant de vérifier en légende.",
+      "photoSubject": "Arjen Robben",
+      "suggestedTimeCet": "18h00 CET",
+      "sourceSummary": "UEFA.com • Finale 2013",
+      "sourceUrls": ["https://www.uefa.com"],
+      "captionFr": "Wembley, 25 mai 2013. Une talonnade de Ribéry, une course de Robben… et toute la Bavière qui explose.\n\nTu te souviens de la minute exacte du but du titre ? Balance ta réponse en commentaire (A, B, C ou D) 👇\n.\n.\n.\nRéponse : C — 89e minute ! Ce soir-là, le Bayern décrochait sa 5e C1 et ouvrait la voie au triplé de Jupp Heynckes (avant la 6e en 2020 grâce à la tête de Coman à la 59e).\n\nEntre 2013 et 2020, quelle campagne européenne t'a le plus marqué ?\n\n#FCBayern #Robben #Wembley2013 #LigueDesChampions #MiaSanMia #BavaroisActu"
+    },
+    {
+      "id": "creative_quiz_gerd_365",
+      "scheduledDate": "2027-01-12",
+      "template": "QUIZ",
+      "series": "LE LABO SÄBENER #03",
+      "badge": "QUIZ LÉGENDES",
+      "kicker": "RECORD ABSOLU • BUNDESLIGA",
+      "headline": "Combien de buts Gerd Müller a-t-il inscrits en Bundesliga avec le Bayern ?",
+      "highlightWord": "Gerd Müller",
+      "choices": [
+        { "letter": "A", "label": "312 buts" },
+        { "letter": "B", "label": "340 buts" },
+        { "letter": "C", "label": "365 buts" },
+        { "letter": "D", "label": "398 buts" }
+      ],
+      "correctAnswer": "C (365 buts en Bundesliga)",
+      "ctaLine": "Donne ton estimation (A, B, C ou D) en commentaire.",
+      "photoSubject": "",
+      "suggestedTimeCet": "18h00 CET",
+      "sourceSummary": "Bundesliga.com • FC Bayern",
+      "sourceUrls": ["https://www.bundesliga.com"],
+      "captionFr": "« Der Bomber ». Un record qui tient toujours en Allemagne plus de 45 ans après son dernier match en Bundesliga.\n\nDonne ton estimation (A, B, C ou D) en commentaire avant de lire la réponse 👇\n.\n.\n.\nRéponse : C — 365 buts en Bundesliga, tous avec le FC Bayern ! Un monument absolu, complété en 2020-21 par les 41 buts sur une saison de Robert Lewandowski.\n\nHarry Kane peut-il finir dans le top 3 des meilleurs buteurs de l'histoire du club ?\n\n#FCBayern #GerdMuller #Bundesliga #Lewandowski #MiaSanMia #BavaroisActu"
+    }
+  ],
+  "storyBank": [
+    {
+      "id": "story_mercato_ailier_2027",
+      "scheduledDate": "2027-01-01",
+      "series": "MERCATO HIVER 2027",
+      "badge": "SONDAGE MERCATO",
+      "iconName": "message-square",
+      "photoSubject": "Michael Olise",
+      "headline": "Faut-il recruter un ailier dès cet hiver ?",
+      "subheadline": "Le mercato d'hiver ouvre aujourd'hui. Donne ton avis en un clic.",
+      "stickerHint": "VOTE CI-DESSOUS",
+      "stickerSub": "Emplacement réservé au sticker Sondage Instagram",
+      "manualStickerGuide": "Sticker SONDAGE Instagram -> Option 1 : Oui, priorité | Option 2 : Non, groupe suffisant",
+      "sourceSummary": "Mercato d'hiver 2027"
+    },
+    {
+      "id": "story_quiz_lewandowski_41",
+      "scheduledDate": "2027-01-03",
+      "series": "LE LABO SÄBENER",
+      "badge": "QUIZ EXPRESS",
+      "iconName": "help-circle",
+      "photoSubject": "Robert Lewandowski",
+      "headline": "Combien de buts pour Lewandowski en Bundesliga 2020-21 ?",
+      "subheadline": "La saison historique où le record de Gerd Müller (40 buts) est tombé.",
+      "stickerHint": "CHOISIS TA RÉPONSE",
+      "stickerSub": "Emplacement réservé au sticker Quiz Instagram",
+      "manualStickerGuide": "Sticker QUIZ Instagram -> A) 38 | B) 40 | C) 41 (COCHER BONNE RÉPONSE) | D) 43",
+      "sourceSummary": "Bundesliga.com (record 2020-21)"
+    },
+    {
+      "id": "story_countdown_gladbach_j15",
+      "scheduledDate": "2027-01-06",
+      "series": "J15 • 9 JANVIER",
+      "badge": "REPRISE BUNDESLIGA",
+      "iconName": "calendar",
+      "photoSubject": "",
+      "headline": "M'Gladbach vs FC Bayern",
+      "subheadline": "Samedi 9 janvier à 18h30 CET — Active le rappel pour ne rien rater !",
+      "stickerHint": "ACTIVE LE COMPTE À REBOURS",
+      "stickerSub": "Emplacement réservé au sticker Compte à rebours Instagram",
+      "manualStickerGuide": "Sticker COMPTE À REBOURS Instagram -> Titre : Gladbach - FC Bayern (J15) | Date : 09/01/2027 18:30 CET",
+      "sourceSummary": "fcbayern.com"
+    }
+  ]
+}

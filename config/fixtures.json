@@ -1,0 +1,78 @@
+{
+  "season": "2026-2027",
+  "timezone": "Europe/Paris",
+  "fixtures": [
+    {
+      "date": "2027-01-05",
+      "timeCet": "18:15",
+      "competition": "Amical",
+      "home": "FC Bayern Munich",
+      "away": "Ajax Amsterdam",
+      "venue": "Nairobi",
+      "verifiedSource": "fcbayern.com"
+    },
+    {
+      "date": "2027-01-09",
+      "timeCet": "18:30",
+      "competition": "Bundesliga • J15",
+      "home": "Borussia Mönchengladbach",
+      "away": "FC Bayern Munich",
+      "venue": "BORUSSIA-PARK",
+      "verifiedSource": "fcbayern.com"
+    },
+    {
+      "date": "2027-01-13",
+      "timeCet": "20:30",
+      "competition": "Bundesliga • J16",
+      "home": "FC Bayern Munich",
+      "away": "Bayer 04 Leverkusen",
+      "venue": "Allianz Arena",
+      "verifiedSource": "fcbayern.com"
+    },
+    {
+      "date": "2027-01-16",
+      "timeCet": "18:30",
+      "competition": "Bundesliga • J17",
+      "home": "Eintracht Frankfurt",
+      "away": "FC Bayern Munich",
+      "venue": "Deutsche Bank Park",
+      "verifiedSource": "fcbayern.com"
+    },
+    {
+      "date": "2027-01-20",
+      "timeCet": "21:00",
+      "competition": "Ligue des champions • J7",
+      "home": "Manchester United",
+      "away": "FC Bayern Munich",
+      "venue": "Old Trafford",
+      "verifiedSource": "fcbayern.com"
+    },
+    {
+      "date": "2027-01-23",
+      "timeCet": "15:30",
+      "competition": "Bundesliga • J18",
+      "home": "VfB Stuttgart",
+      "away": "FC Bayern Munich",
+      "venue": "MHPArena",
+      "verifiedSource": "fcbayern.com"
+    },
+    {
+      "date": "2027-01-27",
+      "timeCet": "21:00",
+      "competition": "Ligue des champions • J8",
+      "home": "FC Bayern Munich",
+      "away": "Real Betis",
+      "venue": "Allianz Arena",
+      "verifiedSource": "fcbayern.com"
+    },
+    {
+      "date": "2027-01-30",
+      "timeCet": "18:30",
+      "competition": "Bundesliga • J19",
+      "home": "FC Bayern Munich",
+      "away": "FC Schalke 04",
+      "venue": "Allianz Arena",
+      "verifiedSource": "fcbayern.com"
+    }
+  ]
+}

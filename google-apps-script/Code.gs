@@ -310,7 +310,8 @@ function handleGetHistory_() {
 function handleCreateProposal_(d) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(SHEET_PROPOSITIONS);
-  const initialStatus = d.autoPublish ? "VALIDE" : "EN_ATTENTE";
+  const isStory = d.formatType === "STORY_MANUAL";
+  const initialStatus = isStory ? "STORY_MANUELLE" : d.autoPublish ? "VALIDE" : "EN_ATTENTE";
 
   const row = [
     d.postId,
@@ -329,12 +330,17 @@ function handleCreateProposal_(d) {
     d.pdfCanvaUrl || "",
     d.canvaTemplateUrl || "",
     d.fingerprint || "",
-    d.autoPublish ? "Auto-publie (Phase 2 officiel)" : "En attente de validation Gmail",
+    isStory ? "Story 9:16 prete (poser sticker natif dans l'app Instagram)" : d.autoPublish ? "Auto-publie (Phase 2 officiel)" : "En attente de validation Gmail",
   ];
   sheet.appendRow(row);
   const rowNum = sheet.getLastRow();
 
   appendHistory_(ss, d.fingerprint, d.sources, d.originalTitle || d.headline, d.category, initialStatus, d.postId);
+
+  if (isStory) {
+    sendStoryEmail_(d);
+    return { ok: true, postId: d.postId, mode: "STORY_MANUAL_SENT" };
+  }
 
   if (d.autoPublish) {
     queueForInstagram_(ss, sheet, rowNum, row);
@@ -343,6 +349,33 @@ function handleCreateProposal_(d) {
 
   sendValidationEmail_(d);
   return { ok: true, postId: d.postId, mode: "AWAITING_VALIDATION" };
+}
+
+function sendStoryEmail_(d) {
+  const sheetUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+  const htmlBody =
+    '<div style="font-family:Segoe UI,Arial,sans-serif;max-width:640px;margin:0 auto;background:#0A0A0E;color:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #262632;">' +
+    '<div style="background:#DC052D;padding:18px 24px;font-weight:800;font-size:18px;letter-spacing:1px;">BAVAROIS ACTU — STORY INTERACTIVE PRÊTE (15s SUR MOBILE)</div>' +
+    '<div style="padding:24px;">' +
+    '<span style="display:inline-block;padding:5px 12px;border-radius:4px;background:#DC052D;color:#fff;font-weight:700;font-size:12px;">' + escapeHtml_(d.category) + "</span>" +
+    '<h2 style="margin:12px 0 8px;color:#fff;font-size:22px;">' + escapeHtml_(d.headline) + "</h2>" +
+    '<div style="background:#14141B;border-left:4px solid #DC052D;padding:16px;border-radius:6px;margin:16px 0;">' +
+    '<div style="font-size:12px;font-weight:800;color:#FF4D6A;letter-spacing:1px;margin-bottom:8px;">STICKER À POSER DANS L\'APP INSTAGRAM</div>' +
+    '<div style="font-size:15px;line-height:1.5;color:#ffffff;font-weight:600;">' + escapeHtml_(d.subheadline) + "</div>" +
+    "</div>" +
+    (d.imagePngUrl
+      ? '<div style="text-align:center;margin:18px 0;"><img src="' + escapeHtml_(d.imagePngUrl) + '" alt="Story 1080x1920" style="max-width:300px;width:100%;border-radius:10px;border:1px solid #333;"/></div>' +
+        '<div style="text-align:center;margin:16px 0;"><a href="' + escapeHtml_(d.imagePngUrl) + '" style="display:inline-block;padding:13px 22px;background:#FFFFFF;color:#0A0A0E;font-weight:800;text-decoration:none;border-radius:6px;">TÉLÉCHARGER LA STORY 1080×1920</a></div>'
+      : "") +
+    (d.pdfCanvaUrl ? '<p style="font-size:13px;color:#cbd5e1;">Version éditable Canva : <a href="' + escapeHtml_(d.pdfCanvaUrl) + '" style="color:#FF4D6A;">Télécharger le PDF vectoriel</a></p>' : "") +
+    '<p style="font-size:12px;color:#94a3b8;margin-top:16px;">Rappel : Meta interdit la pose automatique de stickers interactifs via API. Enregistre l\'image sur ton mobile, ajoute le sticker dans la zone en pointillés, et publie en 15 secondes ! <a href="' + sheetUrl + '" style="color:#94a3b8;">Ouvrir le Google Sheet</a></p>' +
+    "</div></div>";
+
+  MailApp.sendEmail({
+    to: getNotifyEmail_(),
+    subject: "[Bavarois Actu • Story prête] " + d.headline,
+    htmlBody: htmlBody,
+  });
 }
 
 function sendValidationEmail_(d) {

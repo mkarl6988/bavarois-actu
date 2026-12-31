@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "veille": "node src/index.js",
+    "creative": "node src/creative-scheduler.js",
     "demo": "node src/test-demo.js",
     "render-all-templates": "node src/test-demo.js --all-templates"
   },
