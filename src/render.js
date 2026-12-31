@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 import { buildPostHtml } from "./templates.js";
+import { resolveProposalPhoto } from "./media-fetcher.js";
 
 function findChromiumExecutable() {
   if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) {
@@ -53,7 +54,8 @@ export async function renderProposalsToMedia(proposals, outputDir) {
       const safeId = (prop.postId || prop.fingerprint || `post_${Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, "");
       const pngPath = path.join(outputDir, `${safeId}.png`);
       const pdfPath = path.join(outputDir, `${safeId}_canva.pdf`);
-      const html = buildPostHtml(prop);
+      const resolvedPhoto = prop.resolvedPhoto || (await resolveProposalPhoto(prop));
+      const html = buildPostHtml({ ...prop, resolvedPhoto });
 
       const page = await context.newPage();
       await page.setContent(html, { waitUntil: "networkidle", timeout: 20000 }).catch(() => {});

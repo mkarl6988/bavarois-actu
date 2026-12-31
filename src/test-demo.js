@@ -21,6 +21,7 @@ const DEMO_SAMPLES = [
     sourceSummary: "Sky Sport DE • Kicker",
     sourcePublishedAt: "2026-12-31T15:59:35Z",
     visualMeta: {
+      photoSubject: "Rio Ngumoha",
       bulletPoints: [
         "Discussions directes évoquées entre le Bayern et Liverpool.",
         "Aucune offre officielle confirmée par les deux clubs.",
@@ -41,6 +42,7 @@ const DEMO_SAMPLES = [
     sourceSummary: "Sky Sport Germany",
     sourcePublishedAt: "2026-12-26T19:40:00Z",
     visualMeta: {
+      photoSubject: "Marcus Rashford",
       playerName: "Marcus Rashford",
       otherClub: "Prêt évoqué (non confirmé)"
     }
@@ -58,6 +60,7 @@ const DEMO_SAMPLES = [
     sourceSummary: "UEFA.com • fcbayern.com",
     sourcePublishedAt: "2026-12-30T08:56:20Z",
     visualMeta: {
+      photoSubject: "Harry Kane",
       statValue: "#1",
       statLabel: "COEFFICIENTS CLUBS UEFA 2026",
       statBars: [
@@ -119,6 +122,7 @@ const DEMO_SAMPLES = [
     sourceSummary: "fcbayern.com",
     sourcePublishedAt: new Date().toISOString(),
     visualMeta: {
+      photoSubject: "Vincent Kompany",
       quoteText: "Nous voulons imposer notre rythme dès la première minute devant notre public à l'Allianz Arena.",
       quoteAuthor: "Vincent Kompany",
       quoteRole: "Entraîneur du FC Bayern"
@@ -156,7 +160,8 @@ const DEMO_SAMPLES = [
     sourceSummary: "fcbayern.com",
     sourcePublishedAt: new Date().toISOString(),
     visualMeta: {
-      playerName: "Point médical",
+      photoSubject: "Jamal Musiala",
+      playerName: "Jamal Musiala",
       injuryType: "Lésion musculaire",
       injuryDuration: "3 à 4 semaines"
     }

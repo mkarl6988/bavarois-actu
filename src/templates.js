@@ -1,23 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { getAllianzFallback } from "./media-fetcher.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BG_DIR = path.resolve(__dirname, "../assets/backgrounds");
 const LUCIDE_DIR = path.resolve(__dirname, "../node_modules/lucide-static/icons");
 
-const bgCache = new Map();
 const iconCache = new Map();
-
-function loadBgDataUri(fileName) {
-  if (bgCache.has(fileName)) return bgCache.get(fileName);
-  const fullPath = path.join(BG_DIR, fileName);
-  if (!fs.existsSync(fullPath)) return "";
-  const b64 = fs.readFileSync(fullPath).toString("base64");
-  const uri = `data:image/jpeg;base64,${b64}`;
-  bgCache.set(fileName, uri);
-  return uri;
-}
 
 /**
  * Charge une vraie icone vectorielle professionnelle Lucide (zero dessin maison).
@@ -70,18 +59,11 @@ function formatDateCet(iso) {
   }
 }
 
-function selectBackdrop(cat) {
-  switch (cat) {
-    case "TRANSFERT OFFICIEL":
-    case "RUMEUR DE TRANSFERT":
-    case "DÉCLARATION":
-      return loadBgDataUri("stadium_tunnel.jpg");
-    case "BLESSURE":
-    case "COMPOSITION":
-      return loadBgDataUri("night_pitch.jpg");
-    default:
-      return loadBgDataUri("stadium_lights.jpg");
+function resolvePhotoFallback(proposal, cat) {
+  if (proposal.resolvedPhoto && proposal.resolvedPhoto.dataUri) {
+    return proposal.resolvedPhoto;
   }
+  return getAllianzFallback(cat) || { dataUri: "", credit: "", kind: "stadium", objectPosition: "center 30%" };
 }
 
 function renderReliabilityTag(p) {
@@ -389,7 +371,11 @@ function renderQuote(p) {
 
 export function buildPostHtml(proposal) {
   const cat = (proposal.category || "BREAKING NEWS").toUpperCase();
-  const bgUri = selectBackdrop(cat);
+  const photo = resolvePhotoFallback(proposal, cat);
+  const bgUri = photo.dataUri || "";
+  const isPlayerPhoto = photo.kind === "player";
+  const objPos = photo.objectPosition || (isPlayerPhoto ? "center 18%" : "center 30%");
+  const photoCredit = photo.credit || "";
   const sourceLine = proposal.sourceSummary || (proposal.sourceNames || []).join(" • ") || "Source vérifiée";
   const dateLabel = formatDateCet(proposal.sourcePublishedAt);
 
@@ -460,9 +446,8 @@ export function buildPostHtml(proposal) {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center top;
       z-index: 0;
-      filter: contrast(1.08) saturate(0.92);
+      filter: contrast(1.06) saturate(0.98);
     }
 
     .bg-scrim {
@@ -472,11 +457,28 @@ export function buildPostHtml(proposal) {
       background:
         linear-gradient(180deg,
           rgba(8, 8, 11, 0.72) 0%,
-          rgba(8, 8, 11, 0.22) 26%,
-          rgba(8, 8, 11, 0.58) 48%,
-          rgba(8, 8, 11, 0.93) 72%,
-          rgba(8, 8, 11, 0.98) 100%),
-        linear-gradient(90deg, rgba(220, 5, 45, 0.14) 0%, transparent 45%);
+          rgba(8, 8, 11, 0.14) 24%,
+          rgba(8, 8, 11, 0.45) 48%,
+          rgba(8, 8, 11, 0.92) 70%,
+          rgba(8, 8, 11, 0.98) 100%);
+    }
+    .bg-scrim.scrim-player {
+      background:
+        linear-gradient(180deg,
+          rgba(8, 8, 11, 0.65) 0%,
+          rgba(8, 8, 11, 0.04) 16%,
+          rgba(8, 8, 11, 0.06) 40%,
+          rgba(8, 8, 11, 0.78) 58%,
+          rgba(8, 8, 11, 0.96) 76%,
+          rgba(8, 8, 11, 0.99) 100%);
+    }
+    .bg-scrim.scrim-pitch {
+      background:
+        linear-gradient(180deg,
+          rgba(8, 8, 11, 0.74) 0%,
+          rgba(8, 8, 11, 0.42) 30%,
+          rgba(8, 8, 11, 0.68) 70%,
+          rgba(8, 8, 11, 0.96) 100%);
     }
 
     .top-accent {
@@ -1014,18 +1016,24 @@ export function buildPostHtml(proposal) {
       color: #FFFFFF;
     }
     .footer-source {
-      font-size: 18px;
-      color: rgba(255,255,255,0.75);
+      font-size: 17px;
+      color: rgba(255,255,255,0.78);
       text-align: right;
+      line-height: 1.3;
     }
     .footer-source strong { color: #FFFFFF; font-weight: 700; }
+    .footer-credit {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 2px;
+    }
   </style>
 </head>
 <body>
   <div class="poster">
     <div class="top-accent"></div>
-    ${bgUri ? `<img class="bg-photo" src="${bgUri}" alt="" />` : ""}
-    <div class="bg-scrim"></div>
+    ${bgUri ? `<img class="bg-photo" style="object-position:${esc(objPos)};" src="${bgUri}" alt="" />` : ""}
+    <div class="bg-scrim ${isPlayerPhoto ? "scrim-player" : cat === "COMPOSITION" ? "scrim-pitch" : ""}"></div>
 
     <header class="masthead">
       <div class="brand">
@@ -1044,7 +1052,10 @@ export function buildPostHtml(proposal) {
 
     <footer class="footer">
       <div class="footer-handle">@bavarois.actu</div>
-      <div class="footer-source">Source : <strong>${esc(sourceLine)}</strong></div>
+      <div class="footer-source">
+        <div>Source : <strong>${esc(sourceLine)}</strong></div>
+        ${photoCredit ? `<div class="footer-credit">Photo : ${esc(photoCredit)}</div>` : ""}
+      </div>
     </footer>
   </div>
 </body>

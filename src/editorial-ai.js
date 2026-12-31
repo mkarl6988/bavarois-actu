@@ -40,6 +40,7 @@ const RESPONSE_SCHEMA = {
           visualMeta: {
             type: "OBJECT",
             properties: {
+              photoSubject: { type: "STRING" },
               badgeRight: { type: "STRING" },
               playerName: { type: "STRING" },
               playerPosition: { type: "STRING" },
@@ -148,7 +149,7 @@ RÈGLES ÉDITORIALES ABSOLUES (ZÉRO TOLÉRANCE) :
    - highlightWord : 1 à 3 mots exacts présents dans headline (ex. nom du joueur ou chiffre) à mettre en rouge Bayern.
    - subheadline : 1 à 2 phrases factuelles claires (max 140 caractères).
    - captionFr : légende Instagram naturelle et vivante en français (2 ou 3 paragraphes courts, 0 à 2 emojis sobres max, mention claire de la source et du statut officiel ou rumeur, une question simple et naturelle pour les fans, puis 5 à 7 hashtags pertinents dont #FCBayern #BayernMunich #MiaSanMia #BavaroisActu).
-   - visualMeta : renseigne uniquement les champs correspondant aux faits réellement présents dans les sources (ex. pour STATISTIQUES : statValue + statLabel + statBars ; pour DÉCLARATION : quoteText + quoteAuthor + quoteRole ; pour RUMEUR/TRANSFERT : playerName, otherClub, contractOrFee ; pour BLESSURE : playerName, injuryType, injuryDuration ; pour BREAKING NEWS : 2 ou 3 bulletPoints courts et factuels).`;
+   - visualMeta : renseigne uniquement les champs correspondant aux faits réellement présents dans les sources. IMPORTANT : remplis toujours "photoSubject" avec le nom complet exact du joueur ou entraîneur principal concerné par l'actu (ex. "Harry Kane", "Jamal Musiala", "Vincent Kompany", "Rio Ngumoha") pour charger automatiquement sa vraie photo libre de droits, ou laisse vide "" si l'actu concerne le club/stade en général. (Ex. pour STATISTIQUES : statValue + statLabel + statBars ; pour DÉCLARATION : quoteText + quoteAuthor + quoteRole ; pour RUMEUR/TRANSFERT : playerName, otherClub, contractOrFee ; pour BLESSURE : playerName, injuryType, injuryDuration ; pour BREAKING NEWS : 2 ou 3 bulletPoints courts et factuels).`;
 
   const userPrompt = JSON.stringify({
     recentHistoryTitles: recentHistoryTitles.slice(0, 40),
