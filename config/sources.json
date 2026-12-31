@@ -52,6 +52,30 @@
       "url": "https://news.google.com/rss/search?q=%22FC+Bayern%22+site:bild.de+when:2d&hl=de&gl=DE&ceid=DE:de"
     },
     {
+      "id": "tz_munich",
+      "name": "tz München",
+      "domain": "tz.de",
+      "tier": "TIER2",
+      "trustScore": 76,
+      "url": "https://news.google.com/rss/search?q=%22FC+Bayern%22+site:tz.de+when:2d&hl=de&gl=DE&ceid=DE:de"
+    },
+    {
+      "id": "az_munich",
+      "name": "Abendzeitung München",
+      "domain": "abendzeitung-muenchen.de",
+      "tier": "TIER2",
+      "trustScore": 76,
+      "url": "https://news.google.com/rss/search?q=%22FC+Bayern%22+site:abendzeitung-muenchen.de+when:2d&hl=de&gl=DE&ceid=DE:de"
+    },
+    {
+      "id": "sport1_bayern",
+      "name": "SPORT1",
+      "domain": "sport1.de",
+      "tier": "TIER2",
+      "trustScore": 74,
+      "url": "https://news.google.com/rss/search?q=%22FC+Bayern%22+site:sport1.de+when:2d&hl=de&gl=DE&ceid=DE:de"
+    },
+    {
       "id": "journalists_tier1",
       "name": "Journalistes Mercato (Plettenberg / Hau / Romano)",
       "domain": "journalists",
