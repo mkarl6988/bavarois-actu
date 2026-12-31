@@ -1,0 +1,72 @@
+{
+  "freshnessHours": 6,
+  "maxItemsPerFeed": 15,
+  "requestDelayMs": 1600,
+  "feeds": [
+    {
+      "id": "fcb_official_en",
+      "name": "FC Bayern Official (EN)",
+      "domain": "fcbayern.com",
+      "tier": "OFFICIAL",
+      "trustScore": 100,
+      "url": "https://news.google.com/rss/search?q=site:fcbayern.com/en/news+when:2d&hl=en&gl=US&ceid=US:en"
+    },
+    {
+      "id": "fcb_official_de",
+      "name": "FC Bayern Official (DE)",
+      "domain": "fcbayern.com",
+      "tier": "OFFICIAL",
+      "trustScore": 100,
+      "url": "https://news.google.com/rss/search?q=site:fcbayern.com/de/news+when:2d&hl=de&gl=DE&ceid=DE:de"
+    },
+    {
+      "id": "uefa_bayern",
+      "name": "UEFA.com",
+      "domain": "uefa.com",
+      "tier": "OFFICIAL",
+      "trustScore": 98,
+      "url": "https://news.google.com/rss/search?q=%22Bayern%22+site:uefa.com+when:3d&hl=en&gl=US&ceid=US:en"
+    },
+    {
+      "id": "kicker_direct",
+      "name": "Kicker (FC Bayern)",
+      "domain": "kicker.de",
+      "tier": "TIER1",
+      "trustScore": 90,
+      "url": "https://newsfeed.kicker.de/team/fc-bayern-muenchen"
+    },
+    {
+      "id": "sky_sport_de",
+      "name": "Sky Sport Germany",
+      "domain": "sport.sky.de",
+      "tier": "TIER1",
+      "trustScore": 85,
+      "url": "https://news.google.com/rss/search?q=%22Bayern%22+site:sport.sky.de+when:2d&hl=de&gl=DE&ceid=DE:de"
+    },
+    {
+      "id": "bild_bayern",
+      "name": "BILD Sport",
+      "domain": "bild.de",
+      "tier": "TIER2",
+      "trustScore": 75,
+      "url": "https://news.google.com/rss/search?q=%22FC+Bayern%22+site:bild.de+when:2d&hl=de&gl=DE&ceid=DE:de"
+    },
+    {
+      "id": "journalists_tier1",
+      "name": "Journalistes Mercato (Plettenberg / Hau / Romano)",
+      "domain": "journalists",
+      "tier": "TIER2",
+      "trustScore": 78,
+      "url": "https://news.google.com/rss/search?q=(Plettenberg+OR+%22Kerry+Hau%22+OR+%22Fabrizio+Romano%22)+%22Bayern%22+when:2d&hl=de&gl=DE&ceid=DE:de"
+    },
+    {
+      "id": "transfermarkt_de",
+      "name": "Transfermarkt",
+      "domain": "transfermarkt.de",
+      "tier": "TIER2",
+      "trustScore": 75,
+      "filterKeywords": ["bayern", "münchen", "muenchen", "fcb", "kompany", "musiala", "kane", "olise", "kimmich", "neuer", "upamecano", "davies", "pavlovic", "karl"],
+      "url": "https://www.transfermarkt.de/rss/news"
+    }
+  ]
+}

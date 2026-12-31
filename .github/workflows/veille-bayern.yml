@@ -1,0 +1,89 @@
+name: Veille Bayern Munich (Toutes les 2h)
+
+on:
+  schedule:
+    # Toutes les 2 heures a la minute 17 (evite les pics horaires GitHub)
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      freshness_hours:
+        description: "Fenetre de fraicheur en heures (defaut: 6)"
+        required: false
+        default: "6"
+      dry_run:
+        description: "Test sans envoi Gmail/Sheets (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: veille-bavarois-actu
+  cancel-in-progress: false
+
+jobs:
+  veille-et-generation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run Bayern Munich watch, fact-check & 1080x1350 visual rendering
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          APPS_SCRIPT_SECRET: ${{ secrets.APPS_SCRIPT_SECRET }}
+          MEDIA_BASE_URL: ${{ vars.MEDIA_BASE_URL }}
+          AUTO_PUBLISH_ENABLED: ${{ vars.AUTO_PUBLISH_ENABLED || 'false' }}
+          FRESHNESS_HOURS: ${{ github.event.inputs.freshness_hours || '6' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          CHROME_PATH: /usr/bin/google-chrome
+        run: npm run veille
+
+      - name: Persist updated history and generated PNG/PDF assets
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "Bavarois Actu Bot"
+          git config user.email "bot@bavarois-actu.local"
+          git add data/history.json public/posts/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(veille): maj historique et visuels $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          else
+            echo "Aucun nouveau visuel a commiter."
+          fi
+
+  deploy-pages:
+    needs: veille-et-generation
+    if: ${{ always() && needs.veille-et-generation.result == 'success' && github.event.inputs.dry_run != 'true' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload public/ folder for direct HTTPS Instagram URLs
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "public"
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

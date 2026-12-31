@@ -1,0 +1,52 @@
+{
+  "brand": {
+    "name": "BAVAROIS ACTU",
+    "handle": "@bavarois.actu",
+    "tagline": "MÉDIA FRANCOPHONE FC BAYERN",
+    "colors": {
+      "red": "#DC052D",
+      "redDark": "#8F031D",
+      "black": "#0A0A0E",
+      "charcoal": "#14141B",
+      "white": "#FFFFFF",
+      "muted": "#B8BDC9",
+      "gold": "#F59E0B",
+      "green": "#10B981"
+    }
+  },
+  "publishing": {
+    "mode": "MANUAL_VALIDATION",
+    "maxProposalsPerRun": 3,
+    "autoPublishAllowedCategories": [
+      "TRANSFERT OFFICIEL",
+      "MATCHDAY",
+      "RÉSULTAT",
+      "COMPOSITION"
+    ],
+    "alwaysRequireHumanValidationCategories": [
+      "RUMEUR DE TRANSFERT",
+      "BLESSURE",
+      "BREAKING NEWS"
+    ],
+    "canvaTemplatesFolderUrl": "https://www.canva.com/folder/FAHfUEHOP10",
+    "spreadsheetId": "1KliUuBX7XeasXBFGnsziouMCgAYhHkvYa8T5xDkcxM4"
+  },
+  "categories": [
+    "BREAKING NEWS",
+    "TRANSFERT OFFICIEL",
+    "RUMEUR DE TRANSFERT",
+    "BLESSURE",
+    "MATCHDAY",
+    "RÉSULTAT",
+    "COMPOSITION",
+    "STATISTIQUES",
+    "DÉCLARATION"
+  ],
+  "defaultHashtags": [
+    "#FCBayern",
+    "#BayernMunich",
+    "#MiaSanMia",
+    "#BavaroisActu",
+    "#Bundesliga"
+  ]
+}

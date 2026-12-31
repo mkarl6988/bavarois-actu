@@ -1,0 +1,218 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const EDITORIAL_CFG = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, "../config/editorial.json"), "utf8")
+);
+
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+
+const RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    proposals: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          clusterId: { type: "STRING" },
+          shouldPublish: { type: "BOOLEAN" },
+          skipReason: { type: "STRING" },
+          category: {
+            type: "STRING",
+            enum: EDITORIAL_CFG.categories,
+          },
+          reliability: {
+            type: "STRING",
+            enum: ["OFFICIEL", "CONFIRMÉ / RECOUPÉ", "RUMEUR / NON CONFIRMÉ"],
+          },
+          reliabilityScore: { type: "INTEGER" },
+          clubConfirmed: { type: "BOOLEAN" },
+          kicker: { type: "STRING" },
+          headline: { type: "STRING" },
+          highlightWord: { type: "STRING" },
+          subheadline: { type: "STRING" },
+          captionFr: { type: "STRING" },
+          suggestedTimeCet: { type: "STRING" },
+          sourceSummary: { type: "STRING" },
+          visualMeta: {
+            type: "OBJECT",
+            properties: {
+              badgeRight: { type: "STRING" },
+              playerName: { type: "STRING" },
+              playerPosition: { type: "STRING" },
+              contractOrFee: { type: "STRING" },
+              otherClub: { type: "STRING" },
+              injuryType: { type: "STRING" },
+              injuryDuration: { type: "STRING" },
+              homeTeam: { type: "STRING" },
+              awayTeam: { type: "STRING" },
+              scoreHome: { type: "STRING" },
+              scoreAway: { type: "STRING" },
+              competition: { type: "STRING" },
+              matchDateTime: { type: "STRING" },
+              stadium: { type: "STRING" },
+              scorers: { type: "ARRAY", items: { type: "STRING" } },
+              formation: { type: "STRING" },
+              startingXI: { type: "ARRAY", items: { type: "STRING" } },
+              bench: { type: "ARRAY", items: { type: "STRING" } },
+              statValue: { type: "STRING" },
+              statLabel: { type: "STRING" },
+              statBars: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    label: { type: "STRING" },
+                    value: { type: "STRING" },
+                    percent: { type: "INTEGER" },
+                  },
+                },
+              },
+              quoteText: { type: "STRING" },
+              quoteAuthor: { type: "STRING" },
+              quoteRole: { type: "STRING" },
+              bulletPoints: { type: "ARRAY", items: { type: "STRING" } },
+            },
+          },
+        },
+        required: [
+          "clusterId",
+          "shouldPublish",
+          "category",
+          "reliability",
+          "reliabilityScore",
+          "clubConfirmed",
+          "kicker",
+          "headline",
+          "subheadline",
+          "captionFr",
+          "suggestedTimeCet",
+          "sourceSummary",
+        ],
+      },
+    },
+  },
+  required: ["proposals"],
+};
+
+export async function analyzeClustersWithGemini(clusters, recentHistoryTitles = []) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("Variable GEMINI_API_KEY manquante (cle gratuite Google AI Studio requise).");
+  }
+  if (!clusters.length) return [];
+
+  const nowParis = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "full",
+    timeStyle: "short",
+  }).format(new Date());
+
+  const candidatePayload = clusters.slice(0, 8).map((c) => ({
+    clusterId: c.id,
+    clubConfirmedByFeedTier: c.clubConfirmed,
+    sourcesCount: c.articles.length,
+    latestPublishedAt: c.latestPublishedAt,
+    articles: c.articles.map((a) => ({
+      sourceName: a.sourceName,
+      tier: a.tier,
+      publishedAt: a.publishedAt,
+      title: a.title,
+      snippet: a.description,
+      url: a.url,
+    })),
+  }));
+
+  const systemPrompt = `Tu es le rédacteur en chef du média Instagram francophone professionnel "@bavarois.actu" consacré au FC Bayern Munich.
+Date et heure actuelles (Europe/Paris) : ${nowParis}.
+
+RÈGLES ÉDITORIALES ABSOLUES (ZÉRO TOLÉRANCE) :
+1. NE JAMAIS INVENTER une information, un chiffre, un montant, une durée de blessure, une citation, un buteur ou une composition non présents dans les articles fournis.
+2. FIABILITÉ & RUMEURS :
+   - clubConfirmed = true UNIQUEMENT si un article provient d'une source de tier "OFFICIAL" (fcbayern.com ou uefa.com).
+   - Si clubConfirmed = false, tu NE DOIS JAMAIS utiliser la catégorie "TRANSFERT OFFICIEL", ni écrire une rumeur au présent affirmatif. Utilise "RUMEUR DE TRANSFERT" (ou la catégorie adaptée avec reliability = "RUMEUR / NON CONFIRMÉ") et le conditionnel journalistique en français ("serait", "selon Sky Sport", "des discussions auraient lieu").
+   - "CONFIRMÉ / RECOUPÉ" uniquement si au moins 2 sources sérieuses distinctes (ex. Sky Sport DE + Kicker) confirment les mêmes faits.
+   - "OFFICIEL" uniquement si clubConfirmed = true.
+3. SÉLECTIVITÉ & ANTI-DOUBLON :
+   - Ne retiens (shouldPublish = true) QUE les actualités vraiment intéressantes pour des fans du Bayern Munich (transfert, blessure, matchday, résultat, compo, stat marquante, déclaration forte, vraie actu club).
+   - Rejette (shouldPublish = false) les articles hors-sujet, les produits dérivés/boutique, les rétrospectives génériques peu urgentes ou tout sujet déjà couvert dans recentHistoryTitles.
+   - Maximum ${EDITORIAL_CFG.publishing.maxProposalsPerRun} propositions publiables par lot.
+4. QUALITÉ DU VISUEL & DE LA LÉGENDE :
+   - Tous les textes (kicker, headline, subheadline, captionFr, bulletPoints) sont en FRANÇAIS naturel, journalistique, dynamique et sans faute.
+   - headline : percutant, court (max 65 caractères), format média sportif (ex. "LE BAYERN PASSE À L'ACTION POUR NGUMOHA").
+   - highlightWord : 1 à 3 mots exacts présents dans headline à mettre en rouge Bayern.
+   - subheadline : 1 à 2 phrases factuelles claires (max 145 caractères).
+   - captionFr : légende Instagram pro en français (accroche avec 1-2 emojis max, contexte factuel précis sans rien inventer, mention explicite des sources et du statut officiel ou rumeur, question courte pour engager la communauté, puis 6 à 8 hashtags pertinents dont #FCBayern #BayernMunich #MiaSanMia #BavaroisActu).
+   - visualMeta : renseigne uniquement les champs correspondant aux faits réellement présents dans les sources (ex. pour STATISTIQUES : statValue + statLabel + statBars ; pour DÉCLARATION : quoteText + quoteAuthor + quoteRole ; pour RUMEUR/TRANSFERT : playerName, otherClub, contractOrFee ; pour BLESSURE : playerName, injuryType, injuryDuration ; pour BREAKING NEWS : 2 ou 3 bulletPoints factuels courts).`;
+
+  const userPrompt = JSON.stringify({
+    recentHistoryTitles: recentHistoryTitles.slice(0, 40),
+    candidates: candidatePayload,
+  });
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(45000),
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: "application/json",
+        responseSchema: RESPONSE_SCHEMA,
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const errBody = await res.text();
+    throw new Error(`Gemini API HTTP ${res.status}: ${errBody.slice(0, 300)}`);
+  }
+
+  const data = await res.json();
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!rawText) {
+    throw new Error("Reponse vide de Gemini API.");
+  }
+
+  const parsed = JSON.parse(rawText);
+  const clusterMap = new Map(clusters.map((c) => [c.id, c]));
+
+  const verified = [];
+  for (const prop of parsed.proposals || []) {
+    if (!prop.shouldPublish) continue;
+    const cluster = clusterMap.get(prop.clusterId);
+    if (!cluster) continue;
+
+    // Hard safety guardrail: never allow OFFICIEL or TRANSFERT OFFICIEL unless a real OFFICIAL feed was in the cluster
+    const clubConfirmed = Boolean(cluster.clubConfirmed && prop.clubConfirmed);
+    let category = prop.category;
+    let reliability = prop.reliability;
+    if (!clubConfirmed) {
+      if (category === "TRANSFERT OFFICIEL") category = "RUMEUR DE TRANSFERT";
+      if (reliability === "OFFICIEL") {
+        reliability = cluster.articles.length >= 2 ? "CONFIRMÉ / RECOUPÉ" : "RUMEUR / NON CONFIRMÉ";
+      }
+    }
+
+    verified.push({
+      ...prop,
+      category,
+      reliability,
+      clubConfirmed,
+      fingerprint: cluster.fingerprint,
+      sourcePublishedAt: cluster.latestPublishedAt,
+      sourceUrls: cluster.articles.map((a) => a.url),
+      sourceNames: [...new Set(cluster.articles.map((a) => a.sourceName))],
+      originalTitles: cluster.articles.map((a) => a.title),
+    });
+  }
+
+  return verified.slice(0, EDITORIAL_CFG.publishing.maxProposalsPerRun);
+}
