@@ -1,9 +1,42 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const BG_DIR = path.resolve(__dirname, "../assets/backgrounds");
+const LUCIDE_DIR = path.resolve(__dirname, "../node_modules/lucide-static/icons");
+
+const bgCache = new Map();
+const iconCache = new Map();
+
+function loadBgDataUri(fileName) {
+  if (bgCache.has(fileName)) return bgCache.get(fileName);
+  const fullPath = path.join(BG_DIR, fileName);
+  if (!fs.existsSync(fullPath)) return "";
+  const b64 = fs.readFileSync(fullPath).toString("base64");
+  const uri = `data:image/jpeg;base64,${b64}`;
+  bgCache.set(fileName, uri);
+  return uri;
+}
+
 /**
- * 9 gabarits sportifs professionnels 1080x1350 (4:5 Instagram Portrait)
- * Charte : Rouge Bayern (#DC052D), Noir profond (#0A0A0E), Blanc pur (#FFFFFF)
- * 100 % graphique / SVG / CSS (zero photo protegee par le droit d'auteur)
- * Double sortie : PNG haute def pour Instagram + PDF vectoriel editable dans Canva Gratuit.
+ * Charge une vraie icone vectorielle professionnelle Lucide (zero dessin maison).
  */
+function lucideIcon(name, { size = 22, color = "currentColor", strokeWidth = 2.2, cls = "" } = {}) {
+  const key = `${name}:${size}:${color}:${strokeWidth}:${cls}`;
+  if (iconCache.has(key)) return iconCache.get(key);
+  const fullPath = path.join(LUCIDE_DIR, `${name}.svg`);
+  if (!fs.existsSync(fullPath)) return "";
+  let svg = fs.readFileSync(fullPath, "utf8");
+  svg = svg
+    .replace(/width="24"/, `width="${size}"`)
+    .replace(/height="24"/, `height="${size}"`)
+    .replace(/stroke="currentColor"/, `stroke="${color}"`)
+    .replace(/stroke-width="2"/, `stroke-width="${strokeWidth}"`)
+    .replace(/<svg/, `<svg class="ico ${cls}"`);
+  iconCache.set(key, svg);
+  return svg;
+}
 
 function esc(str = "") {
   return String(str ?? "")
@@ -37,228 +70,175 @@ function formatDateCet(iso) {
   }
 }
 
-function reliabilityBadge(reliability = "RUMEUR / NON CONFIRMÉ", clubConfirmed = false) {
-  if (clubConfirmed || reliability === "OFFICIEL") {
-    return { label: "OFFICIEL CLUB", cls: "rel-official" };
+function selectBackdrop(cat) {
+  switch (cat) {
+    case "TRANSFERT OFFICIEL":
+    case "RUMEUR DE TRANSFERT":
+    case "DÉCLARATION":
+      return loadBgDataUri("stadium_tunnel.jpg");
+    case "BLESSURE":
+    case "COMPOSITION":
+      return loadBgDataUri("night_pitch.jpg");
+    default:
+      return loadBgDataUri("stadium_lights.jpg");
   }
-  if (reliability.includes("RECOUP")) {
-    return { label: "INFO RECOUPÉE", cls: "rel-corroborated" };
+}
+
+function renderReliabilityTag(p) {
+  if (p.clubConfirmed || p.reliability === "OFFICIEL") {
+    return `<span class="press-tag tag-official">${lucideIcon("badge-check", { size: 18, strokeWidth: 2.4 })} OFFICIEL</span>`;
   }
-  return { label: "RUMEUR • NON CONFIRMÉ", cls: "rel-rumor" };
+  if (String(p.reliability || "").includes("RECOUP")) {
+    return `<span class="press-tag tag-press">${lucideIcon("newspaper", { size: 17, strokeWidth: 2.2 })} INFO PRESSE</span>`;
+  }
+  return `<span class="press-tag tag-rumor">${lucideIcon("alert-triangle", { size: 17, strokeWidth: 2.3 })} RUMEUR • NON CONFIRMÉ</span>`;
 }
 
-function renderReliabilityMeter(score = 3, isRumor = true) {
-  const clamped = Math.max(1, Math.min(5, Number(score) || 3));
-  const bars = Array.from({ length: 5 }, (_, idx) => {
-    const active = idx < clamped;
-    return `<span class="meter-seg ${active ? (isRumor ? "active-amber" : "active-red") : ""}"></span>`;
-  }).join("");
-  return `
-    <div class="meter-box">
-      <div class="meter-label">INDICE DE FIABILITÉ <strong>${clamped}/5</strong></div>
-      <div class="meter-bars">${bars}</div>
-    </div>`;
-}
-
-function teamCode(name = "") {
-  const up = String(name).toUpperCase().trim();
-  if (up.includes("BAYERN")) return "FCB";
-  const cleaned = up.replace(/^(FC|SV|VFB|TSG|RB|SC|1\.\s*FC|BORUSSIA|EINTRACHT|BAYER)\s+/i, "").trim();
-  return (cleaned || up).replace(/[^A-Z0-9]/g, "").slice(0, 3) || "CLB";
-}
-
-function renderBreakingBody(p) {
+function renderBreaking(p) {
   const bullets = (p.visualMeta?.bulletPoints || []).filter(Boolean).slice(0, 3);
   return `
-    <div class="hero-visual breaking-stage">
-      <svg class="stage-bg-svg" viewBox="0 0 1080 560" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="slashRed" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#DC052D" stop-opacity="0.72"/>
-            <stop offset="100%" stop-color="#5B0011" stop-opacity="0.12"/>
-          </linearGradient>
-        </defs>
-        <polygon points="730,0 1080,0 1080,560 590,560" fill="url(#slashRed)"/>
-        <polygon points="708,0 718,0 578,560 568,560" fill="#DC052D" fill-opacity="0.55"/>
-        <text x="48" y="485" font-family="Anton, Impact, sans-serif" font-size="250" fill="#FFFFFF" fill-opacity="0.04" letter-spacing="8">BREAKING</text>
-      </svg>
-      <div class="breaking-pill"><span class="pulse-dot"></span> ALERTE INFO • ${esc(p.kicker || "FC BAYERN")}</div>
-      <h1 class="headline-xl">${highlightHeadline(p.headline, p.highlightWord)}</h1>
-      <p class="subheadline">${esc(p.subheadline)}</p>
+    <div class="editorial-bottom">
+      <div class="tag-row">
+        <span class="cat-flag flag-red">${lucideIcon("radio", { size: 20, strokeWidth: 2.4 })} BREAKING NEWS</span>
+        ${renderReliabilityTag(p)}
+      </div>
+      ${p.kicker ? `<div class="eyebrow">${esc(p.kicker)}</div>` : ""}
+      <h1 class="title-poster">${highlightHeadline(p.headline, p.highlightWord)}</h1>
+      <div class="red-rule"></div>
+      <p class="deck">${esc(p.subheadline)}</p>
+      ${
+        bullets.length
+          ? `<div class="key-points">
+              ${bullets.map((b) => `<div class="kp-item"><span class="kp-bar"></span><span>${esc(b)}</span></div>`).join("")}
+            </div>`
+          : ""
+      }
     </div>
-    ${
-      bullets.length
-        ? `<div class="editorial-card">
-            <div class="card-kicker">L'ESSENTIEL VÉRIFIÉ</div>
-            <ul class="fact-list">
-              ${bullets.map((b) => `<li><span class="fact-bullet"></span><span>${esc(b)}</span></li>`).join("")}
-            </ul>
-          </div>`
-        : `<div class="editorial-card accent-card">
-            <div class="card-kicker">POINT RÉDACTION</div>
-            <p class="card-text">${esc(p.subheadline)}</p>
-          </div>`
-    }
   `;
 }
 
-function renderTransferOfficialBody(p) {
+function renderTransferOfficial(p) {
   const m = p.visualMeta || {};
   const player = m.playerName || p.highlightWord || "FC BAYERN";
   return `
-    <div class="hero-visual official-stage">
-      <svg class="stage-bg-svg" viewBox="0 0 1080 620" preserveAspectRatio="none">
-        <defs>
-          <radialGradient id="spot" cx="50%" cy="35%" r="60%">
-            <stop offset="0%" stop-color="#DC052D" stop-opacity="0.85"/>
-            <stop offset="100%" stop-color="#0A0A0E" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="1080" height="620" fill="url(#spot)"/>
-        <polygon points="0,470 1080,350 1080,620 0,620" fill="#DC052D" fill-opacity="0.22"/>
-        <path d="M540 90 L700 160 L700 320 C700 430 615 505 540 540 C465 505 380 430 380 320 L380 160 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="4"/>
-        <text x="540" y="340" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="165" fill="#FFFFFF" fill-opacity="0.09" letter-spacing="10">FCB</text>
-      </svg>
-      <div class="official-stamp">✓ OFFICIEL • COMMUNIQUÉ CLUB</div>
-      <div class="eyebrow-center">${esc(p.kicker || "TRANSFERT OFFICIEL")}</div>
-      <h1 class="headline-hero-center">${esc(player.toUpperCase())}</h1>
-      <p class="subheadline-center">${esc(p.headline)}</p>
-    </div>
-    <div class="meta-grid-3">
-      <div class="meta-tile">
-        <span class="meta-k">POSTE / RÔLE</span>
-        <span class="meta-v">${esc(m.playerPosition || "ÉQUIPE PRO")}</span>
+    <div class="editorial-bottom">
+      <div class="tag-row">
+        <span class="cat-flag flag-white">${lucideIcon("badge-check", { size: 20, color: "#DC052D", strokeWidth: 2.5 })} TRANSFERT OFFICIEL</span>
+        <span class="press-tag tag-official">${lucideIcon("arrow-left-right", { size: 17, strokeWidth: 2.3 })} COMMUNIQUÉ CLUB</span>
       </div>
-      <div class="meta-tile highlight-tile">
-        <span class="meta-k">CONTRAT / OPÉRATION</span>
-        <span class="meta-v">${esc(m.contractOrFee || "CONFIRMÉ")}</span>
-      </div>
-      <div class="meta-tile">
-        <span class="meta-k">PROVENANCE / CLUB</span>
-        <span class="meta-v">${esc(m.otherClub || "FC BAYERN")}</span>
-      </div>
-    </div>
-    <div class="editorial-card compact-card">
-      <p class="card-text">${esc(p.subheadline)}</p>
-    </div>
-  `;
-}
-
-function renderTransferRumorBody(p) {
-  const m = p.visualMeta || {};
-  return `
-    <div class="hero-visual rumor-stage">
-      <svg class="stage-bg-svg" viewBox="0 0 1080 560" preserveAspectRatio="none">
-        <circle cx="910" cy="145" r="95" fill="none" stroke="#DC052D" stroke-opacity="0.32" stroke-width="2"/>
-        <circle cx="910" cy="145" r="185" fill="none" stroke="#DC052D" stroke-opacity="0.2" stroke-width="2" stroke-dasharray="10 10"/>
-        <circle cx="910" cy="145" r="280" fill="none" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1.5"/>
-        <line x1="910" y1="145" x2="1080" y2="20" stroke="#DC052D" stroke-width="2.5" stroke-opacity="0.45"/>
-        <circle cx="910" cy="145" r="8" fill="#DC052D" fill-opacity="0.7"/>
-      </svg>
-      <div class="rumor-banner">
-        <span class="rumor-tag">RUMEUR MERCATO</span>
-        <span class="rumor-disclaimer">NON CONFIRMÉ PAR LE CLUB</span>
-      </div>
-      <div class="kicker-line">${esc(p.kicker || "PISTE MERCATO • FC BAYERN")}</div>
-      <h1 class="headline-xl">${highlightHeadline(p.headline, p.highlightWord)}</h1>
-      <p class="subheadline">${esc(p.subheadline)}</p>
-    </div>
-    <div class="rumor-bottom-grid">
-      <div class="meta-grid-2">
-        <div class="meta-tile">
-          <span class="meta-k">JOUEUR CIBLÉ</span>
-          <span class="meta-v">${esc(m.playerName || p.highlightWord || "À SUIVRE")}</span>
+      ${p.kicker ? `<div class="eyebrow">${esc(p.kicker)}</div>` : ""}
+      <h1 class="title-giant">${esc(player)}</h1>
+      <p class="title-sub">${esc(p.headline)}</p>
+      <div class="red-rule"></div>
+      <p class="deck">${esc(p.subheadline)}</p>
+      <div class="spec-strip cols-3">
+        <div class="spec-cell">
+          <div class="spec-k">Poste / Équipe</div>
+          <div class="spec-v">${esc(m.playerPosition || "FC Bayern")}</div>
         </div>
-        <div class="meta-tile">
-          <span class="meta-k">CLUB / CONTEXTE</span>
-          <span class="meta-v">${esc(m.otherClub || m.contractOrFee || "DISCUSSIONS")}</span>
+        <div class="spec-cell accent">
+          <div class="spec-k">Opération</div>
+          <div class="spec-v">${esc(m.contractOrFee || "Confirmé")}</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-k">Club</div>
+          <div class="spec-v">${esc(m.otherClub || "FC Bayern")}</div>
         </div>
       </div>
-      ${renderReliabilityMeter(p.reliabilityScore || 3, true)}
     </div>
   `;
 }
 
-function renderInjuryBody(p) {
+function renderTransferRumor(p) {
   const m = p.visualMeta || {};
   return `
-    <div class="hero-visual injury-stage">
-      <svg class="stage-bg-svg" viewBox="0 0 1080 540" preserveAspectRatio="none">
-        <path d="M0 360 L260 360 L300 360 L330 230 L375 450 L420 170 L460 390 L495 360 L1080 360" fill="none" stroke="#DC052D" stroke-width="5" stroke-opacity="0.55"/>
-        <rect x="860" y="70" width="120" height="34" rx="4" fill="#DC052D" fill-opacity="0.22"/>
-        <rect x="903" y="27" width="34" height="120" rx="4" fill="#DC052D" fill-opacity="0.22"/>
-      </svg>
-      <div class="medical-pill"><span class="med-cross">+</span> POINT MÉDICAL • BLESSURE</div>
-      <div class="kicker-line">${esc(p.kicker || "INFIRMERIE FC BAYERN")}</div>
-      <h1 class="headline-xl">${highlightHeadline(p.headline, p.highlightWord)}</h1>
-      <p class="subheadline">${esc(p.subheadline)}</p>
-    </div>
-    <div class="meta-grid-2">
-      <div class="meta-tile">
-        <span class="meta-k">JOUEUR &amp; DIAGNOSTIC</span>
-        <span class="meta-v">${esc([m.playerName, m.injuryType].filter(Boolean).join(" — ") || "POINT MÉDICAL")}</span>
+    <div class="editorial-bottom">
+      <div class="tag-row">
+        <span class="cat-flag flag-amber">${lucideIcon("arrow-left-right", { size: 19, color: "#0B0B0F", strokeWidth: 2.4 })} RUMEUR MERCATO</span>
+        <span class="press-tag tag-rumor">${lucideIcon("alert-triangle", { size: 17, strokeWidth: 2.3 })} NON CONFIRMÉ PAR LE CLUB</span>
       </div>
-      <div class="meta-tile highlight-tile">
-        <span class="meta-k">INDISPONIBILITÉ</span>
-        <span class="meta-v">${esc(m.injuryDuration || "À PRÉCISER")}</span>
+      ${p.kicker ? `<div class="eyebrow">${esc(p.kicker)}</div>` : ""}
+      <h1 class="title-poster">${highlightHeadline(p.headline, p.highlightWord)}</h1>
+      <div class="amber-rule"></div>
+      <p class="deck">${esc(p.subheadline)}</p>
+      <div class="spec-strip cols-2">
+        <div class="spec-cell">
+          <div class="spec-k">Joueur évoqué</div>
+          <div class="spec-v">${esc(m.playerName || p.highlightWord || "Mercato")}</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-k">Situation</div>
+          <div class="spec-v">${esc(m.otherClub || m.contractOrFee || "Piste presse")}</div>
+        </div>
       </div>
     </div>
   `;
 }
 
-function renderMatchdayBody(p) {
+function renderInjury(p) {
+  const m = p.visualMeta || {};
+  return `
+    <div class="editorial-bottom">
+      <div class="tag-row">
+        <span class="cat-flag flag-medical">
+          <span class="med-square">${lucideIcon("cross", { size: 18, color: "#DC052D", strokeWidth: 2.8 })}</span>
+          POINT MÉDICAL
+        </span>
+        ${renderReliabilityTag(p)}
+      </div>
+      ${p.kicker ? `<div class="eyebrow">${esc(p.kicker)}</div>` : ""}
+      <h1 class="title-poster">${highlightHeadline(p.headline, p.highlightWord)}</h1>
+      <div class="red-rule"></div>
+      <p class="deck">${esc(p.subheadline)}</p>
+      <div class="spec-strip cols-2">
+        <div class="spec-cell">
+          <div class="spec-k">${lucideIcon("heart-pulse", { size: 16, color: "#DC052D", strokeWidth: 2.3 })} Joueur &amp; diagnostic</div>
+          <div class="spec-v">${esc([m.playerName, m.injuryType].filter(Boolean).join(" — ") || "En attente d'examens")}</div>
+        </div>
+        <div class="spec-cell accent">
+          <div class="spec-k">${lucideIcon("clock", { size: 16, color: "#FFFFFF", strokeWidth: 2.3 })} Indisponibilité</div>
+          <div class="spec-v">${esc(m.injuryDuration || "À confirmer")}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderMatchday(p) {
   const m = p.visualMeta || {};
   const home = m.homeTeam || "FC BAYERN";
   const away = m.awayTeam || "ADVERSAIRE";
   return `
-    <div class="hero-visual matchday-stage">
-      <svg class="stage-bg-svg" viewBox="0 0 1080 680" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="beamL" x1="0" y1="0" x2="0.6" y2="1">
-            <stop offset="0%" stop-color="#DC052D" stop-opacity="0.6"/>
-            <stop offset="100%" stop-color="#DC052D" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="beamR" x1="1" y1="0" x2="0.4" y2="1">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
-            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <polygon points="0,0 440,0 760,680 180,680" fill="url(#beamL)"/>
-        <polygon points="1080,0 640,0 320,680 900,680" fill="url(#beamR)"/>
-        <text x="540" y="390" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="215" fill="#FFFFFF" fill-opacity="0.06" letter-spacing="10">MATCHDAY</text>
-      </svg>
-      <div class="comp-pill">${esc(m.competition || p.kicker || "JOUR DE MATCH • FC BAYERN")}</div>
-      <div class="versus-lockup">
-        <div class="team-box team-bayern">
-          <div class="team-crest red-crest">${esc(teamCode(home))}</div>
-          <div class="team-name">${esc(home)}</div>
+    <div class="match-center">
+      <div class="tag-row center-row">
+        <span class="cat-flag flag-red">${lucideIcon("trophy", { size: 19, strokeWidth: 2.2 })} ${esc(m.competition || "MATCHDAY")}</span>
+      </div>
+      <div class="match-watermark">JOUR DE MATCH</div>
+      <div class="fixture-block">
+        <div class="fixture-team bayern-side">${esc(home)}</div>
+        <div class="fixture-vs">VS</div>
+        <div class="fixture-team">${esc(away)}</div>
+      </div>
+      <p class="deck center-deck">${esc(p.subheadline)}</p>
+      <div class="spec-strip cols-3">
+        <div class="spec-cell accent">
+          <div class="spec-k">${lucideIcon("clock", { size: 16, color: "#FFFFFF", strokeWidth: 2.3 })} Coup d'envoi</div>
+          <div class="spec-v">${esc(m.matchDateTime || p.suggestedTimeCet || "18h30 CET")}</div>
         </div>
-        <div class="vs-circle">VS</div>
-        <div class="team-box">
-          <div class="team-crest dark-crest">${esc(teamCode(away))}</div>
-          <div class="team-name">${esc(away)}</div>
+        <div class="spec-cell">
+          <div class="spec-k">${lucideIcon("map-pin", { size: 16, color: "#DC052D", strokeWidth: 2.3 })} Stade</div>
+          <div class="spec-v">${esc(m.stadium || "Allianz Arena")}</div>
         </div>
-      </div>
-      <p class="subheadline-center">${esc(p.subheadline)}</p>
-    </div>
-    <div class="meta-grid-3">
-      <div class="meta-tile highlight-tile">
-        <span class="meta-k">COUP D'ENVOI</span>
-        <span class="meta-v">${esc(m.matchDateTime || p.suggestedTimeCet || "AUJOURD'HUI")}</span>
-      </div>
-      <div class="meta-tile">
-        <span class="meta-k">STADE</span>
-        <span class="meta-v">${esc(m.stadium || "ALLIANZ ARENA")}</span>
-      </div>
-      <div class="meta-tile">
-        <span class="meta-k">COMPÉTITION</span>
-        <span class="meta-v">${esc(m.competition || "BUNDESLIGA")}</span>
+        <div class="spec-cell">
+          <div class="spec-k">${lucideIcon("calendar", { size: 16, color: "#DC052D", strokeWidth: 2.3 })} Compétition</div>
+          <div class="spec-v">${esc(m.competition || "Bundesliga")}</div>
+        </div>
       </div>
     </div>
   `;
 }
 
-function renderResultBody(p) {
+function renderResult(p) {
   const m = p.visualMeta || {};
   const home = m.homeTeam || "FC BAYERN";
   const away = m.awayTeam || "ADVERSAIRE";
@@ -266,183 +246,181 @@ function renderResultBody(p) {
   const sA = m.scoreAway ?? "-";
   const scorers = (m.scorers || []).filter(Boolean).slice(0, 6);
   return `
-    <div class="hero-visual result-stage">
-      <div class="comp-pill red-pill">SCORE FINAL • ${esc(m.competition || "FC BAYERN")}</div>
-      <div class="scoreboard">
-        <div class="sb-team">${esc(home)}</div>
-        <div class="sb-score">
+    <div class="match-center">
+      <div class="tag-row center-row">
+        <span class="cat-flag flag-white">${lucideIcon("trophy", { size: 19, color: "#DC052D", strokeWidth: 2.3 })} SCORE FINAL • ${esc(m.competition || "FC BAYERN")}</span>
+      </div>
+      <div class="score-hero">
+        <div class="score-team right">${esc(home)}</div>
+        <div class="score-box">
           <span>${esc(sH)}</span>
-          <span class="sb-dash">:</span>
+          <span class="score-sep">-</span>
           <span>${esc(sA)}</span>
         </div>
-        <div class="sb-team">${esc(away)}</div>
+        <div class="score-team left">${esc(away)}</div>
       </div>
-      <h1 class="headline-md-center">${highlightHeadline(p.headline, p.highlightWord)}</h1>
-      <p class="subheadline-center">${esc(p.subheadline)}</p>
+      <h1 class="title-center">${highlightHeadline(p.headline, p.highlightWord)}</h1>
+      <p class="deck center-deck">${esc(p.subheadline)}</p>
+      ${
+        scorers.length
+          ? `<div class="scorers-strip">
+              <span class="scorers-label">BUTEURS</span>
+              <span class="scorers-list">${scorers.map((s) => esc(s)).join(" &nbsp;•&nbsp; ")}</span>
+            </div>`
+          : ""
+      }
     </div>
-    ${
-      scorers.length
-        ? `<div class="editorial-card">
-            <div class="card-kicker">BUTEURS &amp; FAITS MARQUANTS</div>
-            <div class="scorers-grid">
-              ${scorers.map((s) => `<div class="scorer-pill">⚽ ${esc(s)}</div>`).join("")}
-            </div>
-          </div>`
-        : ""
-    }
   `;
 }
 
-function renderLineupBody(p) {
+function renderLineup(p) {
   const m = p.visualMeta || {};
   const xi = (m.startingXI || []).filter(Boolean).slice(0, 11);
   const bench = (m.bench || []).filter(Boolean);
   const coords = [
-    [50, 88],
-    [16, 70], [38, 73], [62, 73], [84, 70],
+    [50, 89],
+    [15, 71], [38, 74], [62, 74], [85, 71],
     [35, 53], [65, 53],
-    [18, 34], [50, 36], [82, 34],
-    [50, 16],
+    [17, 34], [50, 36], [83, 34],
+    [50, 15],
   ];
   const playersMarkup = xi.length >= 11
     ? xi.map((name, idx) => {
         const [x, y] = coords[idx];
         return `
-          <div class="pitch-node" style="left:${x}%;top:${y}%;">
-            <div class="node-jersey ${idx === 0 ? "gk" : ""}">${idx + 1}</div>
-            <div class="node-name">${esc(name)}</div>
+          <div class="xi-player" style="left:${x}%;top:${y}%;">
+            <div class="xi-dot ${idx === 0 ? "gk" : ""}"></div>
+            <div class="xi-name">${esc(name)}</div>
           </div>`;
       }).join("")
-    : `<div class="pitch-fallback">
-        <h2 class="headline-md-center">${highlightHeadline(p.headline, p.highlightWord)}</h2>
-        <p class="subheadline-center">${esc(p.subheadline)}</p>
-      </div>`;
+    : `<div class="xi-fallback"><h2 class="title-center">${highlightHeadline(p.headline, p.highlightWord)}</h2></div>`;
 
   return `
-    <div class="lineup-header">
-      <div class="comp-pill red-pill">XI TITULAIRE • ${esc(m.formation || "4-2-3-1")}</div>
-      <div class="lineup-title">${esc(m.competition || p.headline)}</div>
+    <div class="lineup-wrap">
+      <div class="lineup-top">
+        <div>
+          <div class="tag-row">
+            <span class="cat-flag flag-red">${lucideIcon("users", { size: 19, strokeWidth: 2.3 })} XI TITULAIRE • ${esc(m.formation || "4-2-3-1")}</span>
+            ${renderReliabilityTag(p)}
+          </div>
+          <div class="lineup-sub">${esc(m.competition || p.headline)}</div>
+        </div>
+      </div>
+      <div class="tactical-pitch">
+        <div class="pitch-box top-box"></div>
+        <div class="pitch-midline"></div>
+        <div class="pitch-circle"></div>
+        <div class="pitch-box bot-box"></div>
+        ${playersMarkup}
+      </div>
+      <div class="bench-strip">
+        <span class="bench-k">${lucideIcon("users", { size: 16, color: "#DC052D", strokeWidth: 2.3 })} BANC</span>
+        <span class="bench-v">${esc(bench.length ? bench.join("  •  ") : p.subheadline)}</span>
+      </div>
     </div>
-    <div class="pitch-wrap">
-      <svg class="pitch-svg" viewBox="0 0 920 680" preserveAspectRatio="none">
-        <rect x="0" y="0" width="920" height="680" rx="20" fill="#111218" stroke="#DC052D" stroke-width="3"/>
-        <rect x="24" y="24" width="872" height="632" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
-        <line x1="24" y1="340" x2="896" y2="340" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
-        <circle cx="460" cy="340" r="82" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
-        <circle cx="460" cy="340" r="5" fill="#DC052D"/>
-        <rect x="245" y="24" width="430" height="125" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
-        <rect x="245" y="531" width="430" height="125" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
-      </svg>
-      ${playersMarkup}
-    </div>
-    ${
-      bench.length
-        ? `<div class="bench-bar"><strong>REMPLAÇANTS :</strong> ${esc(bench.join(" • "))}</div>`
-        : `<div class="bench-bar">${esc(p.subheadline)}</div>`
-    }
   `;
 }
 
-function renderStatsBody(p) {
+function renderStats(p) {
   const m = p.visualMeta || {};
   const statValue = m.statValue || "2026";
-  const statLabel = m.statLabel || p.kicker || "CHIFFRE CLÉ FC BAYERN";
+  const statLabel = m.statLabel || p.kicker || "CHIFFRE CLÉ";
   const bars = (m.statBars || []).slice(0, 3);
   return `
-    <div class="hero-visual stats-stage">
-      <div class="stat-ring-wrap">
-        <svg class="stat-ring" viewBox="0 0 340 340">
-          <circle cx="170" cy="170" r="146" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="18"/>
-          <circle cx="170" cy="170" r="146" fill="none" stroke="#DC052D" stroke-width="18" stroke-dasharray="680 920" stroke-linecap="round" transform="rotate(-90 170 170)"/>
-        </svg>
-        <div class="stat-hero-val">${esc(statValue)}</div>
+    <div class="editorial-bottom">
+      <div class="tag-row">
+        <span class="cat-flag flag-red">${lucideIcon("bar-chart-3", { size: 19, strokeWidth: 2.3 })} STATISTIQUES</span>
+        ${renderReliabilityTag(p)}
       </div>
-      <div class="stat-hero-label">${esc(statLabel)}</div>
-      <h1 class="headline-md-center">${highlightHeadline(p.headline, p.highlightWord)}</h1>
-      <p class="subheadline-center">${esc(p.subheadline)}</p>
-    </div>
-    ${
-      bars.length
-        ? `<div class="editorial-card">
-            <div class="card-kicker">DONNÉES VÉRIFIÉES</div>
-            <div class="bars-list">
+      <div class="stat-hero-row">
+        <div class="stat-number">${esc(statValue)}</div>
+        <div class="stat-aside">
+          <div class="eyebrow">${esc(statLabel)}</div>
+          <h1 class="title-stat">${highlightHeadline(p.headline, p.highlightWord)}</h1>
+        </div>
+      </div>
+      <div class="red-rule"></div>
+      <p class="deck">${esc(p.subheadline)}</p>
+      ${
+        bars.length
+          ? `<div class="stat-bars">
               ${bars
                 .map(
                   (b) => `
-                <div class="bar-row">
-                  <div class="bar-meta"><span>${esc(b.label)}</span><strong>${esc(b.value)}</strong></div>
-                  <div class="bar-track"><div class="bar-fill" style="width:${Math.max(8, Math.min(100, Number(b.percent) || 70))}%"></div></div>
+                <div class="sb-row">
+                  <div class="sb-head">
+                    <span>${esc(b.label)}</span>
+                    <strong>${esc(b.value)}</strong>
+                  </div>
+                  <div class="sb-track"><div class="sb-fill" style="width:${Math.max(10, Math.min(100, Number(b.percent) || 75))}%"></div></div>
                 </div>`
                 )
                 .join("")}
-            </div>
-          </div>`
-        : ""
-    }
+            </div>`
+          : ""
+      }
+    </div>
   `;
 }
 
-function renderQuoteBody(p) {
+function renderQuote(p) {
   const m = p.visualMeta || {};
   const quote = m.quoteText || p.subheadline || p.headline;
-  const author = m.quoteAuthor || p.highlightWord || "FC BAYERN";
-  const role = m.quoteRole || p.kicker || "DÉCLARATION";
+  const author = m.quoteAuthor || p.highlightWord || "FC Bayern";
+  const role = m.quoteRole || p.kicker || "Déclaration";
   return `
-    <div class="hero-visual quote-stage">
-      <svg class="quote-mark-svg" viewBox="0 0 220 170">
-        <text x="0" y="165" font-family="Georgia, serif" font-size="250" font-weight="900" fill="#DC052D" fill-opacity="0.88">“</text>
-      </svg>
-      <div class="kicker-line">${esc(p.kicker || "DÉCLARATION • FC BAYERN")}</div>
-      <blockquote class="quote-main">« ${esc(quote)} »</blockquote>
-      <div class="quote-divider"></div>
-      <div class="quote-author-card">
-        <div class="author-bar"></div>
+    <div class="editorial-bottom quote-bottom">
+      <div class="tag-row">
+        <span class="cat-flag flag-white">${lucideIcon("quote", { size: 18, color: "#DC052D", strokeWidth: 2.4 })} DÉCLARATION</span>
+        ${renderReliabilityTag(p)}
+      </div>
+      <div class="quote-ico-wrap">${lucideIcon("quote", { size: 54, color: "#DC052D", strokeWidth: 2.2 })}</div>
+      <blockquote class="editorial-quote">« ${esc(quote)} »</blockquote>
+      <div class="quote-sig">
+        <div class="sig-bar"></div>
         <div>
-          <div class="author-name">${esc(author.toUpperCase())}</div>
-          <div class="author-role">${esc(role)}</div>
+          <div class="sig-author">${esc(author)}</div>
+          <div class="sig-role">${esc(role)}</div>
         </div>
       </div>
-    </div>
-    <div class="editorial-card compact-card">
-      <p class="card-text">${esc(p.headline)}</p>
     </div>
   `;
 }
 
 export function buildPostHtml(proposal) {
   const cat = (proposal.category || "BREAKING NEWS").toUpperCase();
-  const rel = reliabilityBadge(proposal.reliability, proposal.clubConfirmed);
+  const bgUri = selectBackdrop(cat);
   const sourceLine = proposal.sourceSummary || (proposal.sourceNames || []).join(" • ") || "Source vérifiée";
   const dateLabel = formatDateCet(proposal.sourcePublishedAt);
 
   let bodyHtml;
   switch (cat) {
     case "TRANSFERT OFFICIEL":
-      bodyHtml = renderTransferOfficialBody(proposal);
+      bodyHtml = renderTransferOfficial(proposal);
       break;
     case "RUMEUR DE TRANSFERT":
-      bodyHtml = renderTransferRumorBody(proposal);
+      bodyHtml = renderTransferRumor(proposal);
       break;
     case "BLESSURE":
-      bodyHtml = renderInjuryBody(proposal);
+      bodyHtml = renderInjury(proposal);
       break;
     case "MATCHDAY":
-      bodyHtml = renderMatchdayBody(proposal);
+      bodyHtml = renderMatchday(proposal);
       break;
     case "RÉSULTAT":
-      bodyHtml = renderResultBody(proposal);
+      bodyHtml = renderResult(proposal);
       break;
     case "COMPOSITION":
-      bodyHtml = renderLineupBody(proposal);
+      bodyHtml = renderLineup(proposal);
       break;
     case "STATISTIQUES":
-      bodyHtml = renderStatsBody(proposal);
+      bodyHtml = renderStats(proposal);
       break;
     case "DÉCLARATION":
-      bodyHtml = renderQuoteBody(proposal);
+      bodyHtml = renderQuote(proposal);
       break;
     default:
-      bodyHtml = renderBreakingBody(proposal);
+      bodyHtml = renderBreaking(proposal);
   }
 
   return `<!DOCTYPE html>
@@ -451,7 +429,7 @@ export function buildPostHtml(proposal) {
   <meta charset="UTF-8" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Montserrat:wght@700;800;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     @page { size: 1080px 1350px; margin: 0; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -459,508 +437,614 @@ export function buildPostHtml(proposal) {
       width: 1080px;
       height: 1350px;
       overflow: hidden;
-      background: #0A0A0E;
+      background: #09090C;
       color: #FFFFFF;
-      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      font-family: 'DM Sans', 'Segoe UI', Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    .canvas {
+
+    .poster {
       position: relative;
       width: 1080px;
       height: 1350px;
-      padding: 46px 54px 44px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(220, 5, 45, 0.34), transparent 46%),
-        radial-gradient(circle at 92% 88%, rgba(220, 5, 45, 0.22), transparent 48%),
-        linear-gradient(155deg, #13131A 0%, #0A0A0E 55%, #12060A 100%);
-    }
-    .bg-lozenge {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0.42;
-      z-index: 0;
-    }
-    .top-stripe {
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 10px;
-      background: linear-gradient(90deg, #DC052D 0%, #FF2A4E 55%, #FFFFFF 100%);
-      z-index: 3;
-    }
-    .masthead, .main-content, .footer {
-      position: relative;
-      z-index: 2;
-    }
-    .masthead {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 24px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
-    }
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .brand-shield {
-      width: 58px;
-      height: 58px;
-      background: #DC052D;
-      clip-path: polygon(50% 0%, 100% 18%, 100% 72%, 50% 100%, 0% 72%, 0% 18%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Anton', Impact, sans-serif;
-      font-size: 26px;
-      letter-spacing: 1px;
-      color: #FFFFFF;
-      box-shadow: 0 8px 24px rgba(220,5,45,0.45);
-    }
-    .brand-title {
-      font-family: 'Anton', Impact, sans-serif;
-      font-size: 32px;
-      letter-spacing: 2px;
-      line-height: 1;
-    }
-    .brand-sub {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 16px;
-      letter-spacing: 3px;
-      color: #B8BDC9;
-      margin-top: 4px;
-      text-transform: uppercase;
-    }
-    .cat-pill {
-      padding: 10px 22px;
-      background: rgba(220,5,45,0.18);
-      border: 2px solid #DC052D;
-      border-radius: 6px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
-      font-size: 22px;
-      letter-spacing: 2.2px;
-      text-transform: uppercase;
-      color: #FFFFFF;
+      padding: 52px 62px 46px;
+      background: #09090C;
     }
 
-    .main-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 26px;
-      padding: 24px 0;
-    }
-
-    .hero-visual {
-      position: relative;
-      border-radius: 22px;
-      padding: 46px 44px;
-      background: linear-gradient(145deg, rgba(26,26,35,0.92), rgba(12,12,17,0.96));
-      border: 1px solid rgba(255,255,255,0.11);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
-      overflow: hidden;
-    }
-    .stage-bg-svg {
+    .bg-photo {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
-    }
-    .hero-visual > *:not(.stage-bg-svg):not(.quote-mark-svg) {
-      position: relative;
-      z-index: 2;
+      object-fit: cover;
+      object-position: center top;
+      z-index: 0;
+      filter: contrast(1.08) saturate(0.92);
     }
 
-    .breaking-pill, .medical-pill, .comp-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 20px;
-      border-radius: 6px;
+    .bg-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(180deg,
+          rgba(8, 8, 11, 0.72) 0%,
+          rgba(8, 8, 11, 0.22) 26%,
+          rgba(8, 8, 11, 0.58) 48%,
+          rgba(8, 8, 11, 0.93) 72%,
+          rgba(8, 8, 11, 0.98) 100%),
+        linear-gradient(90deg, rgba(220, 5, 45, 0.14) 0%, transparent 45%);
+    }
+
+    .top-accent {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 8px;
       background: #DC052D;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
-      font-size: 23px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-bottom: 24px;
-    }
-    .comp-pill { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22); }
-    .comp-pill.red-pill { background: #DC052D; border-color: #DC052D; }
-    .pulse-dot {
-      width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF;
-      box-shadow: 0 0 0 5px rgba(255,255,255,0.28);
-    }
-    .med-cross {
-      font-size: 26px; font-weight: 900; line-height: 1;
-      background: #FFFFFF; color: #DC052D; width: 28px; height: 28px;
-      display: inline-flex; align-items: center; justify-content: center; border-radius: 4px;
+      z-index: 4;
     }
 
-    .kicker-line {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 23px;
-      font-weight: 700;
-      letter-spacing: 2.8px;
-      color: #FF4D6A;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-    .headline-xl {
-      font-family: 'Anton', Impact, sans-serif;
-      font-size: 76px;
-      line-height: 1.04;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: #FFFFFF;
-      margin-bottom: 22px;
-      text-shadow: 0 6px 24px rgba(0,0,0,0.65);
-    }
-    .headline-hero-center {
-      font-family: 'Anton', Impact, sans-serif;
-      font-size: 92px;
-      line-height: 1;
-      letter-spacing: 2px;
-      text-align: center;
-      color: #FFFFFF;
-      margin: 14px 0 18px;
-    }
-    .headline-md-center {
-      font-family: 'Anton', Impact, sans-serif;
-      font-size: 54px;
-      line-height: 1.08;
-      text-align: center;
-      text-transform: uppercase;
-      margin: 14px 0;
-    }
-    .hl {
-      color: #FF2E4D;
-    }
-    .subheadline, .subheadline-center {
-      font-size: 26px;
-      line-height: 1.42;
-      color: #E2E6F0;
-      font-weight: 500;
-    }
-    .subheadline-center { text-align: center; max-width: 820px; margin: 0 auto; }
-
-    .official-stage, .matchday-stage, .result-stage, .stats-stage {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .official-stamp {
+    .ico {
       display: inline-block;
-      padding: 12px 28px;
-      background: #FFFFFF;
-      color: #0A0A0E;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
-      font-size: 24px;
-      letter-spacing: 2.5px;
-      border-radius: 999px;
-      border: 3px solid #DC052D;
-      margin-bottom: 22px;
-    }
-    .eyebrow-center {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 24px;
-      letter-spacing: 4px;
-      color: #FF4D6A;
-      font-weight: 700;
+      vertical-align: -0.18em;
+      flex-shrink: 0;
     }
 
-    .rumor-banner {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 22px;
-      flex-wrap: wrap;
+    .masthead, .content, .footer {
+      position: relative;
+      z-index: 3;
     }
-    .rumor-tag {
-      padding: 10px 20px;
-      background: #F59E0B;
-      color: #0A0A0E;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
-      font-size: 22px;
-      letter-spacing: 2px;
-      border-radius: 6px;
-    }
-    .rumor-disclaimer {
-      padding: 9px 18px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(245,158,11,0.55);
-      color: #FCD34D;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      letter-spacing: 1.5px;
-      border-radius: 6px;
-    }
-    .rumor-bottom-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .meter-box {
+
+    /* En-tete editorial sobre (sans faux logo IA) */
+    .masthead {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 20px 28px;
-      border-radius: 16px;
-      background: rgba(20,20,27,0.92);
-      border: 1px solid rgba(255,255,255,0.12);
     }
-    .meter-label {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 24px;
-      letter-spacing: 2px;
-      color: #B8BDC9;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
-    .meter-label strong { color: #FFFFFF; margin-left: 8px; font-size: 28px; }
-    .meter-bars { display: flex; gap: 10px; }
-    .meter-seg {
-      width: 64px; height: 18px; border-radius: 4px;
-      background: rgba(255,255,255,0.12);
+    .brand-slash {
+      width: 6px;
+      height: 36px;
+      background: #DC052D;
     }
-    .meter-seg.active-amber { background: linear-gradient(90deg, #DC052D, #F59E0B); }
-    .meter-seg.active-red { background: #DC052D; }
+    .brand-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 25px;
+      letter-spacing: 2.5px;
+      line-height: 1;
+    }
+    .brand-meta {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2.6px;
+      color: rgba(255,255,255,0.68);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .edition-date {
+      font-family: 'Oswald', sans-serif;
+      font-size: 19px;
+      letter-spacing: 1.5px;
+      color: rgba(255,255,255,0.78);
+      text-transform: uppercase;
+    }
 
-    .editorial-card {
-      padding: 30px 36px;
-      border-radius: 18px;
-      background: rgba(20,20,28,0.9);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-left: 7px solid #DC052D;
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 36px 0 34px;
     }
-    .compact-card { padding: 24px 32px; }
-    .card-kicker {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 20px;
+
+    .editorial-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tag-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .center-row { justify-content: center; }
+
+    .cat-flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      border-radius: 2px;
+    }
+    .flag-red { background: #DC052D; color: #FFFFFF; }
+    .flag-white { background: #FFFFFF; color: #0B0B0F; }
+    .flag-amber { background: #F59E0B; color: #0B0B0F; }
+    .flag-medical { background: #DC052D; color: #FFFFFF; padding-left: 10px; }
+    .med-square {
+      width: 28px; height: 28px;
+      background: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 2px;
+    }
+
+    .press-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      font-family: 'Montserrat', sans-serif;
       font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      background: rgba(15, 15, 20, 0.78);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #FFFFFF;
+    }
+    .tag-official { border-color: rgba(255,255,255,0.75); }
+    .tag-rumor { border-color: rgba(245, 158, 11, 0.8); color: #FDE68A; }
+
+    .eyebrow {
+      font-family: 'Oswald', sans-serif;
+      font-size: 24px;
+      font-weight: 600;
       letter-spacing: 2.5px;
       color: #FF4D6A;
-      margin-bottom: 14px;
-    }
-    .card-text { font-size: 24px; line-height: 1.45; color: #F1F5F9; }
-    .fact-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
-    .fact-list li {
-      display: flex; align-items: flex-start; gap: 14px;
-      font-size: 24px; line-height: 1.38; color: #F1F5F9;
-    }
-    .fact-bullet {
-      width: 11px; height: 11px; margin-top: 10px; flex-shrink: 0;
-      background: #DC052D; transform: rotate(45deg);
+      text-transform: uppercase;
     }
 
-    .meta-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .meta-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-    .meta-tile {
-      padding: 22px 24px;
-      border-radius: 16px;
-      background: rgba(20,20,28,0.92);
-      border: 1px solid rgba(255,255,255,0.11);
-      display: flex; flex-direction: column; gap: 8px;
+    .title-poster {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 62px;
+      line-height: 1.07;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.55);
     }
-    .meta-tile.highlight-tile {
-      background: linear-gradient(145deg, rgba(220,5,45,0.32), rgba(20,20,28,0.95));
-      border-color: rgba(220,5,45,0.75);
+    .title-giant {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 108px;
+      line-height: 0.96;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: #FFFFFF;
     }
-    .meta-k {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 18px; font-weight: 700; letter-spacing: 2px; color: #B8BDC9;
+    .title-sub {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 30px;
+      color: #FF4D6A;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
     }
-    .meta-v {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 31px; font-weight: 800; color: #FFFFFF; line-height: 1.1;
+    .title-center {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 46px;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .title-stat {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 46px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .hl { color: #FF2E4D; }
+
+    .red-rule { width: 88px; height: 5px; background: #DC052D; }
+    .amber-rule { width: 88px; height: 5px; background: #F59E0B; }
+
+    .deck {
+      font-size: 27px;
+      line-height: 1.42;
+      color: rgba(255,255,255,0.9);
+      font-weight: 400;
+      max-width: 920px;
+    }
+    .center-deck { text-align: center; margin: 0 auto; max-width: 820px; }
+
+    .key-points {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.16);
+    }
+    .kp-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      font-size: 24px;
+      line-height: 1.35;
+      color: #F3F4F6;
+      font-weight: 500;
+    }
+    .kp-bar {
+      width: 4px;
+      height: 24px;
+      margin-top: 4px;
+      background: #DC052D;
+      flex-shrink: 0;
     }
 
-    .versus-lockup {
-      display: flex; align-items: center; justify-content: center; gap: 44px;
-      margin: 26px 0 32px; width: 100%;
+    /* Bandes d'infos nettes (style broadcast TV / presse, angles vifs) */
+    .spec-strip {
+      display: grid;
+      gap: 2px;
+      background: rgba(255,255,255,0.16);
+      border-top: 3px solid #DC052D;
+      margin-top: 10px;
     }
-    .team-box { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-    .team-crest {
-      width: 146px; height: 146px; border-radius: 50%;
+    .cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .spec-cell {
+      background: rgba(11, 11, 15, 0.92);
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .spec-cell.accent { background: #DC052D; }
+    .spec-k {
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.72);
+    }
+    .spec-cell.accent .spec-k { color: rgba(255,255,255,0.92); }
+    .spec-v {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 31px;
+      line-height: 1.1;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+
+    /* MATCHDAY & RESULTAT */
+    .match-center {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      width: 100%;
+    }
+    .match-watermark {
+      text-align: center;
+      font-family: 'Oswald', sans-serif;
+      font-size: 26px;
+      letter-spacing: 8px;
+      color: rgba(255,255,255,0.65);
+    }
+    .fixture-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 24px 0;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    .fixture-team {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 74px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .bayern-side { color: #FFFFFF; }
+    .fixture-vs {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 32px;
+      letter-spacing: 4px;
+      color: #FFFFFF;
+      background: #DC052D;
+      padding: 4px 20px;
+    }
+
+    .score-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      padding: 32px 0;
+      border-top: 1px solid rgba(255,255,255,0.22);
+      border-bottom: 1px solid rgba(255,255,255,0.22);
+    }
+    .score-team {
+      flex: 1;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 40px;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+    .score-team.right { text-align: right; }
+    .score-team.left { text-align: left; }
+    .score-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #DC052D;
+      padding: 12px 38px;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 112px;
+      line-height: 1;
+    }
+    .score-sep { opacity: 0.7; font-size: 78px; }
+    .scorers-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 18px 24px;
+      background: rgba(11,11,15,0.88);
+      border-left: 5px solid #DC052D;
+      font-size: 22px;
+    }
+    .scorers-label {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: #FF4D6A;
+    }
+    .scorers-list { font-weight: 600; color: #FFFFFF; }
+
+    /* COMPOSITION TACTIQUE */
+    .lineup-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+    }
+    .lineup-sub {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 36px;
+      margin-top: 10px;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+    .tactical-pitch {
+      position: relative;
+      width: 100%;
+      height: 700px;
+      background: rgba(10, 14, 12, 0.74);
+      border: 2px solid rgba(255,255,255,0.34);
+    }
+    .pitch-box {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 440px;
+      height: 122px;
+      border: 2px solid rgba(255,255,255,0.22);
+    }
+    .top-box { top: -2px; border-top: none; }
+    .bot-box { bottom: -2px; border-bottom: none; }
+    .pitch-midline {
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 2px;
+      background: rgba(255,255,255,0.22);
+    }
+    .pitch-circle {
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      width: 170px; height: 170px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.22);
+    }
+    .xi-player {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .xi-dot {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: #DC052D;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.65);
+    }
+    .xi-dot.gk { background: #111827; border-color: #F59E0B; }
+    .xi-name {
+      padding: 4px 12px;
+      background: rgba(9, 9, 12, 0.94);
+      border-bottom: 2px solid #DC052D;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .xi-fallback {
+      position: absolute; inset: 40px;
       display: flex; align-items: center; justify-content: center;
-      font-family: 'Anton', Impact, sans-serif; font-size: 46px; letter-spacing: 2px;
-      border: 5px solid #FFFFFF;
     }
-    .red-crest { background: linear-gradient(145deg, #DC052D, #8F031D); box-shadow: 0 0 40px rgba(220,5,45,0.55); }
-    .dark-crest { background: linear-gradient(145deg, #272733, #111118); border-color: rgba(255,255,255,0.45); }
-    .team-name {
-      font-family: 'Anton', Impact, sans-serif; font-size: 40px; letter-spacing: 1px; text-transform: uppercase;
+    .bench-strip {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 22px;
+      background: rgba(11,11,15,0.92);
+      border-left: 4px solid #DC052D;
+      font-size: 21px;
     }
-    .vs-circle {
-      width: 82px; height: 82px; border-radius: 50%; background: #FFFFFF; color: #0A0A0E;
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Anton', Impact, sans-serif; font-size: 34px; flex-shrink: 0;
+    .bench-k {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800; font-size: 15px; letter-spacing: 1.5px; color: #FF4D6A;
+      flex-shrink: 0;
+    }
+    .bench-v { color: #E5E7EB; font-weight: 500; }
+
+    /* STATISTIQUES */
+    .stat-hero-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 34px;
+    }
+    .stat-number {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 168px;
+      line-height: 0.86;
+      color: #FFFFFF;
+      border-left: 8px solid #DC052D;
+      padding-left: 24px;
+      flex-shrink: 0;
+    }
+    .stat-aside {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 6px;
+    }
+    .stat-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.16);
+    }
+    .sb-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 22px;
+      margin-bottom: 7px;
+      font-weight: 500;
+    }
+    .sb-head strong {
+      font-family: 'Oswald', sans-serif;
+      font-size: 25px;
+      letter-spacing: 0.5px;
+    }
+    .sb-track {
+      height: 10px;
+      background: rgba(255,255,255,0.15);
+    }
+    .sb-fill {
+      height: 100%;
+      background: #DC052D;
     }
 
-    .scoreboard {
-      display: flex; align-items: center; justify-content: space-between; gap: 24px;
-      width: 100%; padding: 28px 34px; border-radius: 18px;
-      background: rgba(0,0,0,0.48); border: 2px solid rgba(220,5,45,0.7);
-      margin: 10px 0 24px;
+    /* DECLARATION */
+    .quote-bottom { gap: 24px; }
+    .quote-ico-wrap { opacity: 0.95; }
+    .editorial-quote {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 48px;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
     }
-    .sb-team {
-      flex: 1; font-family: 'Anton', Impact, sans-serif; font-size: 38px; text-transform: uppercase;
+    .quote-sig {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.18);
     }
-    .sb-score {
-      display: flex; align-items: center; gap: 18px;
-      font-family: 'Anton', Impact, sans-serif; font-size: 108px; line-height: 1; color: #FFFFFF;
-      padding: 8px 32px; background: #DC052D; border-radius: 14px;
+    .sig-bar { width: 5px; height: 54px; background: #DC052D; }
+    .sig-author {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 30px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
-    .sb-dash { opacity: 0.7; font-size: 76px; }
-    .scorers-grid { display: flex; flex-wrap: wrap; gap: 12px; }
-    .scorer-pill {
-      padding: 10px 18px; border-radius: 8px; background: rgba(255,255,255,0.08);
-      font-size: 21px; font-weight: 600;
-    }
-
-    .lineup-header { display: flex; align-items: center; justify-content: space-between; }
-    .lineup-title { font-family: 'Anton', Impact, sans-serif; font-size: 34px; letter-spacing: 1px; }
-    .pitch-wrap { position: relative; width: 100%; height: 680px; }
-    .pitch-svg { width: 100%; height: 100%; display: block; }
-    .pitch-node {
-      position: absolute; transform: translate(-50%, -50%);
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
-    }
-    .node-jersey {
-      width: 58px; height: 58px; border-radius: 50%; background: #DC052D;
-      border: 3px solid #FFFFFF; display: flex; align-items: center; justify-content: center;
-      font-family: 'Anton', Impact, sans-serif; font-size: 26px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.65);
-    }
-    .node-jersey.gk { background: #111827; border-color: #F59E0B; color: #FCD34D; }
-    .node-name {
-      padding: 4px 12px; background: rgba(10,10,14,0.92); border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 6px; font-family: 'Barlow Condensed', sans-serif; font-weight: 800;
-      font-size: 21px; letter-spacing: 1px; white-space: nowrap; text-transform: uppercase;
-    }
-    .pitch-fallback {
-      position: absolute; inset: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    }
-    .bench-bar {
-      padding: 18px 24px; border-radius: 12px; background: rgba(20,20,28,0.92);
-      border-left: 5px solid #DC052D; font-size: 20px; color: #E2E6F0;
+    .sig-role {
+      font-size: 21px;
+      color: rgba(255,255,255,0.72);
+      margin-top: 2px;
     }
 
-    .stat-ring-wrap {
-      position: relative; width: 310px; height: 310px;
-      display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
-    }
-    .stat-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .stat-hero-val {
-      font-family: 'Anton', Impact, sans-serif; font-size: 112px; line-height: 1; color: #FFFFFF;
-    }
-    .stat-hero-label {
-      font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800;
-      letter-spacing: 3px; color: #FF4D6A; text-transform: uppercase;
-    }
-    .bars-list { display: flex; flex-direction: column; gap: 16px; }
-    .bar-meta { display: flex; justify-content: space-between; font-size: 22px; margin-bottom: 6px; }
-    .bar-track { height: 16px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #DC052D, #FF4D6A); border-radius: 999px; }
-
-    .quote-stage { padding: 56px 50px; }
-    .quote-mark-svg { position: absolute; top: 14px; right: 32px; width: 170px; height: 130px; opacity: 0.28; }
-    .quote-main {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800; font-size: 54px; line-height: 1.15;
-      color: #FFFFFF; margin: 16px 0 32px;
-    }
-    .quote-divider { width: 110px; height: 6px; background: #DC052D; margin-bottom: 24px; }
-    .quote-author-card { display: flex; align-items: center; gap: 18px; }
-    .author-bar { width: 6px; height: 58px; background: #FFFFFF; border-radius: 3px; }
-    .author-name { font-family: 'Anton', Impact, sans-serif; font-size: 36px; letter-spacing: 1.5px; }
-    .author-role { font-size: 22px; color: #B8BDC9; font-weight: 600; }
-
+    /* PIED DE PAGE EDITORIAL SOBRE */
     .footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 22px;
-      border-top: 1px solid rgba(255,255,255,0.14);
-      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.18);
     }
     .footer-handle {
-      font-family: 'Anton', Impact, sans-serif;
-      font-size: 28px;
-      letter-spacing: 1.5px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 23px;
+      letter-spacing: 1px;
       color: #FFFFFF;
     }
-    .footer-right {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .rel-badge {
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
-      font-size: 19px;
-      letter-spacing: 1.5px;
-    }
-    .rel-official { background: rgba(16,185,129,0.2); border: 1.5px solid #10B981; color: #6EE7B7; }
-    .rel-corroborated { background: rgba(255,255,255,0.12); border: 1.5px solid #FFFFFF; color: #FFFFFF; }
-    .rel-rumor { background: rgba(245,158,11,0.18); border: 1.5px solid #F59E0B; color: #FCD34D; }
-    .source-box {
+    .footer-source {
+      font-size: 18px;
+      color: rgba(255,255,255,0.75);
       text-align: right;
-      font-size: 17px;
-      color: #B8BDC9;
-      line-height: 1.25;
-      max-width: 440px;
     }
-    .source-box strong { color: #FFFFFF; }
+    .footer-source strong { color: #FFFFFF; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="canvas">
-    <div class="top-stripe"></div>
-    <svg class="bg-lozenge" width="1080" height="1350">
-      <defs>
-        <pattern id="bavariaDiamonds" width="68" height="68" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
-          <polygon points="34,0 68,34 34,68 0,34" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
-        </pattern>
-      </defs>
-      <rect width="1080" height="1350" fill="url(#bavariaDiamonds)"/>
-    </svg>
+  <div class="poster">
+    <div class="top-accent"></div>
+    ${bgUri ? `<img class="bg-photo" src="${bgUri}" alt="" />` : ""}
+    <div class="bg-scrim"></div>
 
     <header class="masthead">
-      <div class="brand-lockup">
-        <div class="brand-shield">BA</div>
+      <div class="brand">
+        <div class="brand-slash"></div>
         <div>
-          <div class="brand-title">BAVAROIS ACTU</div>
-          <div class="brand-sub">FC BAYERN MUNICH • MÉDIA FR</div>
+          <div class="brand-name">BAVAROIS ACTU</div>
+          <div class="brand-meta">FC Bayern Munich</div>
         </div>
       </div>
-      <div class="cat-pill">${esc(cat)}</div>
+      ${dateLabel ? `<div class="edition-date">${esc(dateLabel)}</div>` : ""}
     </header>
 
-    <main class="main-content">
+    <main class="content">
       ${bodyHtml}
     </main>
 
     <footer class="footer">
-      <div class="footer-handle">@BAVAROIS.ACTU</div>
-      <div class="footer-right">
-        <span class="rel-badge ${rel.cls}">${rel.label}</span>
-        <div class="source-box">
-          <div><strong>Source :</strong> ${esc(sourceLine)}</div>
-          ${dateLabel ? `<div>${esc(dateLabel)} CET</div>` : ""}
-        </div>
-      </div>
+      <div class="footer-handle">@bavarois.actu</div>
+      <div class="footer-source">Source : <strong>${esc(sourceLine)}</strong></div>
     </footer>
   </div>
 </body>

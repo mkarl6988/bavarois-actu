@@ -140,13 +140,15 @@ RÈGLES ÉDITORIALES ABSOLUES (ZÉRO TOLÉRANCE) :
    - Ne retiens (shouldPublish = true) QUE les actualités vraiment intéressantes pour des fans du Bayern Munich (transfert, blessure, matchday, résultat, compo, stat marquante, déclaration forte, vraie actu club).
    - Rejette (shouldPublish = false) les articles hors-sujet, les produits dérivés/boutique, les rétrospectives génériques peu urgentes ou tout sujet déjà couvert dans recentHistoryTitles.
    - Maximum ${EDITORIAL_CFG.publishing.maxProposalsPerRun} propositions publiables par lot.
-4. QUALITÉ DU VISUEL & DE LA LÉGENDE :
-   - Tous les textes (kicker, headline, subheadline, captionFr, bulletPoints) sont en FRANÇAIS naturel, journalistique, dynamique et sans faute.
-   - headline : percutant, court (max 65 caractères), format média sportif (ex. "LE BAYERN PASSE À L'ACTION POUR NGUMOHA").
-   - highlightWord : 1 à 3 mots exacts présents dans headline à mettre en rouge Bayern.
-   - subheadline : 1 à 2 phrases factuelles claires (max 145 caractères).
-   - captionFr : légende Instagram pro en français (accroche avec 1-2 emojis max, contexte factuel précis sans rien inventer, mention explicite des sources et du statut officiel ou rumeur, question courte pour engager la communauté, puis 6 à 8 hashtags pertinents dont #FCBayern #BayernMunich #MiaSanMia #BavaroisActu).
-   - visualMeta : renseigne uniquement les champs correspondant aux faits réellement présents dans les sources (ex. pour STATISTIQUES : statValue + statLabel + statBars ; pour DÉCLARATION : quoteText + quoteAuthor + quoteRole ; pour RUMEUR/TRANSFERT : playerName, otherClub, contractOrFee ; pour BLESSURE : playerName, injuryType, injuryDuration ; pour BREAKING NEWS : 2 ou 3 bulletPoints factuels courts).`;
+4. QUALITÉ JOURNALISTIQUE & STYLE NATUREL (INTERDICTION DU STYLE "IA") :
+   - Écris comme un vrai journaliste foot français (style L'Équipe, Actu Foot, Instant Foot, Media Bayern) : direct, sobre, précis, nerveux.
+   - INTERDIT : les formulations clichés d'IA ("Plongez dans", "Un tournant majeur", "Il convient de noter", "Restez connectés", "N'hésitez pas à nous dire en commentaire", surabondance d'emojis, listes robotiques).
+   - Tous les textes (kicker, headline, subheadline, captionFr, bulletPoints) sont en FRANÇAIS naturel, sans faute.
+   - headline : titre presse court et percutant (max 62 caractères, ex. "Le Bayern en discussions avec Liverpool pour Ngumoha").
+   - highlightWord : 1 à 3 mots exacts présents dans headline (ex. nom du joueur ou chiffre) à mettre en rouge Bayern.
+   - subheadline : 1 à 2 phrases factuelles claires (max 140 caractères).
+   - captionFr : légende Instagram naturelle et vivante en français (2 ou 3 paragraphes courts, 0 à 2 emojis sobres max, mention claire de la source et du statut officiel ou rumeur, une question simple et naturelle pour les fans, puis 5 à 7 hashtags pertinents dont #FCBayern #BayernMunich #MiaSanMia #BavaroisActu).
+   - visualMeta : renseigne uniquement les champs correspondant aux faits réellement présents dans les sources (ex. pour STATISTIQUES : statValue + statLabel + statBars ; pour DÉCLARATION : quoteText + quoteAuthor + quoteRole ; pour RUMEUR/TRANSFERT : playerName, otherClub, contractOrFee ; pour BLESSURE : playerName, injuryType, injuryDuration ; pour BREAKING NEWS : 2 ou 3 bulletPoints courts et factuels).`;
 
   const userPrompt = JSON.stringify({
     recentHistoryTitles: recentHistoryTitles.slice(0, 40),

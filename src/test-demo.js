@@ -14,17 +14,17 @@ const DEMO_SAMPLES = [
     reliability: "CONFIRMÉ / RECOUPÉ",
     reliabilityScore: 4,
     clubConfirmed: false,
-    kicker: "MERCATO • PREMIER LEAGUE",
-    headline: "LE BAYERN ACCÉLÈRE SUR RIO NGUMOHA !",
-    highlightWord: "RIO NGUMOHA",
-    subheadline: "Selon Sky Sport Germany et Kicker, des contacts directs auraient lieu entre le Bayern Munich et Liverpool pour le jeune talent.",
+    kicker: "MERCATO",
+    headline: "Le Bayern en contact direct avec Liverpool pour Rio Ngumoha",
+    highlightWord: "Rio Ngumoha",
+    subheadline: "D'après Sky Sport Germany et Kicker, Munich suit de très près le jeune ailier et aurait pris contact avec les Reds.",
     sourceSummary: "Sky Sport DE • Kicker",
     sourcePublishedAt: "2026-12-31T15:59:35Z",
     visualMeta: {
       bulletPoints: [
-        "Sky Sport DE et Kicker confirment des discussions directes avec Liverpool.",
-        "Aucun accord officiel annoncé par le FC Bayern à ce stade.",
-        "Dossier suivi de près pour l'ouverture du mercato hivernal."
+        "Discussions directes évoquées entre le Bayern et Liverpool.",
+        "Aucune offre officielle confirmée par les deux clubs.",
+        "Dossier suivi à l'approche du mercato d'hiver."
       ]
     }
   },
@@ -34,15 +34,15 @@ const DEMO_SAMPLES = [
     reliability: "RUMEUR / NON CONFIRMÉ",
     reliabilityScore: 3,
     clubConfirmed: false,
-    kicker: "MERCATO HIVERNAL • SKY SPORT DE",
-    headline: "UNE PISTE POUR UN PRÊT DE MARCUS RASHFORD ?",
-    highlightWord: "MARCUS RASHFORD",
-    subheadline: "Le FC Bayern se serait renseigné sur les conditions d'un éventuel prêt cet hiver, sans offre formelle confirmée par le club.",
+    kicker: "MERCATO D'HIVER",
+    headline: "Le Bayern s'est-il renseigné pour un prêt de Marcus Rashford ?",
+    highlightWord: "Marcus Rashford",
+    subheadline: "Selon Sky Sport DE, le club bavarois aurait pris la température sur un éventuel prêt cet hiver, sans démarche officielle.",
     sourceSummary: "Sky Sport Germany",
     sourcePublishedAt: "2026-12-26T19:40:00Z",
     visualMeta: {
-      playerName: "MARCUS RASHFORD",
-      otherClub: "PRÊT HIVERNAL (PISTE)"
+      playerName: "Marcus Rashford",
+      otherClub: "Prêt évoqué (non confirmé)"
     }
   },
   {
@@ -52,18 +52,18 @@ const DEMO_SAMPLES = [
     reliabilityScore: 5,
     clubConfirmed: true,
     kicker: "CLASSEMENT UEFA 2026",
-    headline: "LE BAYERN N°1 DU CLASSEMENT UEFA DES CLUBS !",
-    highlightWord: "N°1",
-    subheadline: "Le FC Bayern Munich termine l'année 2026 en tête du classement officiel des coefficients clubs de l'UEFA.",
+    headline: "Le Bayern termine 2026 en tête du classement UEFA",
+    highlightWord: "en tête",
+    subheadline: "Le club bavarois occupe la première place du classement officiel des coefficients clubs publié par l'UEFA.",
     sourceSummary: "UEFA.com • fcbayern.com",
     sourcePublishedAt: "2026-12-30T08:56:20Z",
     visualMeta: {
       statValue: "#1",
       statLabel: "COEFFICIENTS CLUBS UEFA 2026",
       statBars: [
-        { label: "FC Bayern Munich", value: "1er UEFA", percent: 100 },
-        { label: "Régularité européenne", value: "Top 3 constant", percent: 92 },
-        { label: "Bilan offensif 2026", value: "Élite Europe", percent: 88 }
+        { label: "Classement général UEFA", value: "1er d'Europe", percent: 100 },
+        { label: "Régularité sur 5 saisons", value: "Top 3 constant", percent: 92 },
+        { label: "Bilan européen 2026", value: "Référence", percent: 86 }
       ]
     }
   },
@@ -73,18 +73,18 @@ const DEMO_SAMPLES = [
     reliability: "OFFICIEL",
     reliabilityScore: 5,
     clubConfirmed: true,
-    kicker: "BUNDESLIGA • JOURNÉE 16",
-    headline: "JOUR DE MATCH À L'ALLIANZ ARENA",
-    highlightWord: "ALLIANZ ARENA",
-    subheadline: "Rendez-vous sous les projecteurs de Munich pour la reprise de la Bundesliga. Qui voyez-vous faire la différence ?",
+    kicker: "BUNDESLIGA • J16",
+    headline: "Jour de match à l'Allianz Arena",
+    highlightWord: "Allianz Arena",
+    subheadline: "Retour de la Bundesliga à Munich. Votre pronostic pour ce choc ?",
     sourceSummary: "fcbayern.com",
     sourcePublishedAt: new Date().toISOString(),
     visualMeta: {
       homeTeam: "FC BAYERN",
-      awayTeam: "ADVERSAIRE",
+      awayTeam: "DORTMUND",
       competition: "BUNDESLIGA",
-      matchDateTime: "SAM. 18H30 CET",
-      stadium: "ALLIANZ ARENA"
+      matchDateTime: "Sam. 18h30",
+      stadium: "Allianz Arena"
     }
   },
   {
@@ -94,13 +94,13 @@ const DEMO_SAMPLES = [
     reliabilityScore: 5,
     clubConfirmed: true,
     kicker: "XI DE DÉPART",
-    headline: "LA COMPO DU FC BAYERN",
-    highlightWord: "FC BAYERN",
-    subheadline: "Modèle tactique 4-2-3-1 généré automatiquement avec les 11 titulaires confirmés par le club.",
+    headline: "La compo du Bayern",
+    highlightWord: "Bayern",
+    subheadline: "Banc : Ulreich, Goretzka, Gnabry, Sané, Müller, Tel",
     sourceSummary: "fcbayern.com",
     sourcePublishedAt: new Date().toISOString(),
     visualMeta: {
-      competition: "BUNDESLIGA • XI TYPE",
+      competition: "Bundesliga • Allianz Arena",
       formation: "4-2-3-1",
       startingXI: ["Neuer", "Davies", "Kim", "Upamecano", "Laimer", "Kimmich", "Pavlovic", "Coman", "Musiala", "Olise", "Kane"],
       bench: ["Ulreich", "Goretzka", "Gnabry", "Sané", "Müller", "Tel"]
@@ -113,15 +113,15 @@ const DEMO_SAMPLES = [
     reliabilityScore: 5,
     clubConfirmed: true,
     kicker: "CONFÉRENCE DE PRESSE",
-    headline: "EXEMPLE DE CARTE CITATION OFFICIELLE",
-    highlightWord: "OFFICIELLE",
-    subheadline: "Chaque déclaration publiée est issue mot pour mot d'une source vérifiée, jamais paraphrasée ni inventée.",
+    headline: "Vincent Kompany avant le choc de Bundesliga",
+    highlightWord: "Kompany",
+    subheadline: "Déclaration en conférence de presse d'avant-match.",
     sourceSummary: "fcbayern.com",
     sourcePublishedAt: new Date().toISOString(),
     visualMeta: {
-      quoteText: "Nous voulons imposer notre intensité dès la première minute devant notre public à l'Allianz Arena.",
-      quoteAuthor: "VINCENT KOMPANY",
-      quoteRole: "Entraîneur du FC Bayern (Modèle de démonstration)"
+      quoteText: "Nous voulons imposer notre rythme dès la première minute devant notre public à l'Allianz Arena.",
+      quoteAuthor: "Vincent Kompany",
+      quoteRole: "Entraîneur du FC Bayern"
     }
   },
   {
@@ -130,17 +130,17 @@ const DEMO_SAMPLES = [
     reliability: "OFFICIEL",
     reliabilityScore: 5,
     clubConfirmed: true,
-    kicker: "DÉPART OFFICIEL • FC BAYERN CAMPUS",
-    headline: "DAVID HEINDL REJOINT LE SV RIED",
-    highlightWord: "DAVID HEINDL",
-    subheadline: "Le FC Bayern Munich a officialisé le transfert de David Heindl vers le SV Ried.",
+    kicker: "DÉPART OFFICIEL • CAMPUS",
+    headline: "David Heindl rejoint le SV Ried",
+    highlightWord: "David Heindl",
+    subheadline: "Le FC Bayern a officialisé aujourd'hui le transfert du défenseur formé au club vers le SV Ried.",
     sourceSummary: "fcbayern.com",
     sourcePublishedAt: "2026-12-31T13:00:00Z",
     visualMeta: {
-      playerName: "DAVID HEINDL",
-      playerPosition: "FC BAYERN II",
-      contractOrFee: "TRANSFERT OFFICIEL",
-      otherClub: "SV RIED"
+      playerName: "David Heindl",
+      playerPosition: "FC Bayern II",
+      contractOrFee: "Transfert définitif",
+      otherClub: "SV Ried"
     }
   },
   {
@@ -149,16 +149,16 @@ const DEMO_SAMPLES = [
     reliability: "OFFICIEL",
     reliabilityScore: 5,
     clubConfirmed: true,
-    kicker: "POINT MÉDICAL • MODÈLE",
-    headline: "POINT MÉDICAL OFFICIEL DU FC BAYERN",
-    highlightWord: "POINT MÉDICAL",
-    subheadline: "Gabarit dédié aux annonces médicales : affiche uniquement le diagnostic et la durée communiqués par le club ou recoupés.",
+    kicker: "INFIRMERIE",
+    headline: "Coup dur : lésion musculaire confirmée à l'entraînement",
+    highlightWord: "lésion musculaire",
+    subheadline: "Le club a communiqué le bilan médical suite aux examens passés ce matin à la Säbener Straße.",
     sourceSummary: "fcbayern.com",
     sourcePublishedAt: new Date().toISOString(),
     visualMeta: {
-      playerName: "JOUEUR FC BAYERN",
+      playerName: "Point médical",
       injuryType: "Lésion musculaire",
-      injuryDuration: "3 À 4 SEMAINES"
+      injuryDuration: "3 à 4 semaines"
     }
   },
   {
@@ -167,10 +167,10 @@ const DEMO_SAMPLES = [
     reliability: "OFFICIEL",
     reliabilityScore: 5,
     clubConfirmed: true,
-    kicker: "BUNDESLIGA • SCORE FINAL",
-    headline: "VICTOIRE MAÎTRISÉE À L'ALLIANZ ARENA",
-    highlightWord: "ALLIANZ ARENA",
-    subheadline: "Gabarit score final avec tableau d'affichage LED rouge Bayern et récapitulatif des buteurs vérifiés.",
+    kicker: "BUNDESLIGA",
+    headline: "Le Bayern s'impose avec autorité à domicile",
+    highlightWord: "avec autorité",
+    subheadline: "Trois buts et une prestation maîtrisée devant les 75 000 supporters de l'Allianz Arena.",
     sourceSummary: "fcbayern.com • Bundesliga",
     sourcePublishedAt: new Date().toISOString(),
     visualMeta: {

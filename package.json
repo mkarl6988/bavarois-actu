@@ -10,6 +10,7 @@
     "render-all-templates": "node src/test-demo.js --all-templates"
   },
   "dependencies": {
+    "lucide-static": "^1.98.0",
     "playwright-core": "^1.51.0"
   },
   "engines": {
