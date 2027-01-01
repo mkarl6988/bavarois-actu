@@ -305,7 +305,13 @@ function renderLineup(p) {
 
 function renderStats(p) {
   const m = p.visualMeta || {};
-  const statValue = m.statValue || "2026";
+  const rawStat = String(m.statValue || "").trim();
+  let statValue = rawStat || "2027";
+  if (statValue.length > 6) {
+    const shortMatch = statValue.match(/(?:#\d+|N°\d+|1er|[+-]?\d+(?:[.,]\d+)?[%€M]?)/i);
+    statValue = shortMatch ? shortMatch[0] : statValue.slice(0, 6);
+  }
+  const statFontSize = statValue.length <= 3 ? 168 : statValue.length <= 5 ? 128 : 96;
   const statLabel = m.statLabel || p.kicker || "CHIFFRE CLÉ";
   const bars = (m.statBars || []).slice(0, 3);
   return `
@@ -315,7 +321,7 @@ function renderStats(p) {
         ${renderReliabilityTag(p)}
       </div>
       <div class="stat-hero-row">
-        <div class="stat-number">${esc(statValue)}</div>
+        <div class="stat-number" style="font-size:${statFontSize}px">${esc(statValue)}</div>
         <div class="stat-aside">
           <div class="eyebrow">${esc(statLabel)}</div>
           <h1 class="title-stat">${highlightHeadline(p.headline, p.highlightWord)}</h1>
@@ -922,7 +928,8 @@ export function buildPostHtml(proposal) {
     .stat-hero-row {
       display: flex;
       align-items: flex-end;
-      gap: 34px;
+      gap: 32px;
+      width: 100%;
     }
     .stat-number {
       font-family: 'Oswald', sans-serif;
@@ -933,12 +940,17 @@ export function buildPostHtml(proposal) {
       border-left: 8px solid #DC052D;
       padding-left: 24px;
       flex-shrink: 0;
+      max-width: 340px;
+      white-space: nowrap;
     }
     .stat-aside {
       display: flex;
       flex-direction: column;
       gap: 10px;
       padding-bottom: 6px;
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: break-word;
     }
     .stat-bars {
       display: flex;

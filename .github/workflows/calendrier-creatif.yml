@@ -74,8 +74,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout repository
+      - name: Checkout repository (latest main with new visuals)
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload public/ folder
