@@ -341,7 +341,8 @@ export async function renderHtmlAsset({ html, width, height, baseName, outputDir
     args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
   });
   try {
-    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+    const dpr = width === 1080 && height === 1350 ? 4 / 3 : 1;
+    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr });
     const page = await ctx.newPage();
     await page.setContent(html, { waitUntil: "networkidle", timeout: 20000 }).catch(() => {});
     await page.evaluate(() => document.fonts?.ready).catch(() => {});

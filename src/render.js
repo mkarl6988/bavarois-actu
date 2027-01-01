@@ -47,7 +47,9 @@ export async function renderProposalsToMedia(proposals, outputDir) {
   try {
     const context = await browser.newContext({
       viewport: { width: 1080, height: 1350 },
-      deviceScaleFactor: 1,
+      // Rendu Retina 4:5 haute definition (1440x1800 px natif Instagram Retina,
+      // typographie & photos nettement plus piquees tout en restant < 4 Mo).
+      deviceScaleFactor: 4 / 3,
     });
 
     for (const prop of proposals) {

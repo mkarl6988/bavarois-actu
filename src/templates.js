@@ -453,7 +453,8 @@ export function buildPostHtml(proposal) {
       height: 100%;
       object-fit: cover;
       z-index: 0;
-      filter: contrast(1.06) saturate(0.98);
+      filter: contrast(1.07) saturate(1.07);
+      image-rendering: high-quality;
     }
 
     .bg-scrim {
