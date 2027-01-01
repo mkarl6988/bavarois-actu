@@ -5,9 +5,9 @@
  *   -> Extensions -> Apps Script -> coller ce fichier -> Enregistrer
  *   -> Parametres du projet -> Proprietes de script :
  *        APPS_SCRIPT_SECRET = <une longue phrase secrete aleatoire>
- *        NOTIFY_EMAIL       = mkarl6988@gmail.com
+ *        NOTIFY_EMAIL       = <votre-email@gmail.com>
  *   -> Deployer -> Nouveau deploiement -> Application Web
- *        Executer en tant que : Moi (mkarl6988@gmail.com)
+ *        Executer en tant que : Moi
  *        Qui a acces          : Tout le monde
  *   -> Copier l'URL de l'application Web dans le secret GitHub APPS_SCRIPT_URL.
  */

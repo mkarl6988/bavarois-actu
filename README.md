@@ -24,9 +24,9 @@ Système complet de veille, vérification éditoriale, création de visuels **10
 2. Va dans **Extensions → Apps Script**, remplace le contenu par `google-apps-script/Code.gs`, puis clique sur **Enregistrer**.
 3. Va dans **Paramètres du projet (roue dentée) → Propriétés de script → Ajouter** :
    - `APPS_SCRIPT_SECRET` : invente une phrase secrète longue (ex. `bavarois-actu-2026-secret-xyz`).
-   - `NOTIFY_EMAIL` : `mkarl6988@gmail.com`.
+   - `NOTIFY_EMAIL` : `<ton-email@gmail.com>`.
 4. Clique sur **Déployer → Nouveau déploiement → Application Web** :
-   - *Exécuter en tant que* : **Moi (`mkarl6988@gmail.com`)**
+   - *Exécuter en tant que* : **Moi (`<ton-email@gmail.com>`)**
    - *Qui a accès* : **Tout le monde** *(protégé par ton `APPS_SCRIPT_SECRET` et les jetons HMAC par post)*
 5. Copie l'**URL de l'application Web** (`https://script.google.com/macros/s/.../exec`).
 
@@ -47,7 +47,7 @@ Système complet de veille, vérification éditoriale, création de visuels **10
      - `AUTO_PUBLISH_ENABLED` : `false` *(Phase 1 : validation humaine obligatoire sur 100 % des posts)*
 
 ### Étape 4 — Créer le Zap Zapier GRATUIT (2 étapes)
-1. Dans Zapier, connecte **Google Sheets** (`mkarl6988@gmail.com`) — **Instagram for Business (`@bavarois.actu`) est déjà connecté**.
+1. Dans Zapier, connecte **Google Sheets** (`<ton-email@gmail.com>`) — **Instagram for Business (`@bavarois.actu`) est déjà connecté**.
 2. Crée **1 seul Zap à 2 étapes** :
    - **Trigger** : `Google Sheets → New Spreadsheet Row` → Fichier `Bavarois Actu - Redaction & Historique` → Onglet **`A_Publier`**
    - **Action** : `Instagram for Business → Publish Photo(s)` → Compte `@bavarois.actu` → `Media = Image_URL`, `Caption = Caption`
