@@ -57,7 +57,9 @@ function detectDayContext(todayYmd, fixtures) {
 async function main() {
   const startedAt = Date.now();
   const dryRun = process.env.DRY_RUN === "true";
+  const deferNotify = process.env.DEFER_NOTIFY === "true";
   const targetDate = process.env.TARGET_DATE || todayParisYmd();
+  const pendingPayloads = [];
 
   const bank = JSON.parse(fs.readFileSync(BANK_PATH, "utf8"));
   const fixturesData = JSON.parse(fs.readFileSync(FIXTURES_PATH, "utf8"));
@@ -111,7 +113,11 @@ async function main() {
       };
 
       if (!dryRun && isAppsScriptConfigured()) {
-        await submitProposal(payload);
+        if (deferNotify) {
+          pendingPayloads.push(payload);
+        } else {
+          await submitProposal(payload);
+        }
       } else {
         console.log(`[DRY_RUN] Feed créatif prêt : ${feedItem.series} — ${feedItem.headline} -> ${rendered.pngPath}`);
       }
@@ -157,11 +163,22 @@ async function main() {
       };
 
       if (!dryRun && isAppsScriptConfigured()) {
-        await submitProposal(payload);
+        if (deferNotify) {
+          pendingPayloads.push(payload);
+        } else {
+          await submitProposal(payload);
+        }
       } else {
         console.log(`[DRY_RUN] Story 9:16 prête : ${storyItem.badge} — ${storyItem.headline} -> ${rendered.pngPath}`);
       }
       createdIds.push(storyItem.id);
+    }
+
+    if (!dryRun && deferNotify && pendingPayloads.length) {
+      const pendingPath = path.resolve(ROOT, "tmp/pending_proposals.json");
+      fs.mkdirSync(path.dirname(pendingPath), { recursive: true });
+      fs.writeFileSync(pendingPath, JSON.stringify(pendingPayloads, null, 2), "utf8");
+      console.log(`[Defer] ${pendingPayloads.length} contenu(s) creatif(s) en attente d'envoi Gmail apres deploiement Pages.`);
     }
 
     if (!dryRun && createdIds.length) {

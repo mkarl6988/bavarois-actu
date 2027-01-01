@@ -52,8 +52,18 @@ jobs:
           AUTO_PUBLISH_ENABLED: ${{ vars.AUTO_PUBLISH_ENABLED || 'false' }}
           FRESHNESS_HOURS: ${{ github.event.inputs.freshness_hours || '6' }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          DEFER_NOTIFY: "true"
           CHROME_PATH: /usr/bin/google-chrome
         run: npm run veille
+
+      - name: Upload pending Gmail proposals artifact
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pending-proposals
+          path: tmp/pending_proposals.json
+          if-no-files-found: ignore
+          retention-days: 1
 
       - name: Persist updated history and generated PNG/PDF assets
         if: ${{ github.event.inputs.dry_run != 'true' }}
@@ -90,3 +100,30 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  envoyer-validation-gmail:
+    needs: deploy-pages
+    if: ${{ needs.deploy-pages.result == 'success' && github.event.inputs.dry_run != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Download pending Gmail proposals
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: pending-proposals
+          path: tmp
+      - name: Send Gmail validation emails (images already live on Pages)
+        env:
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          APPS_SCRIPT_SECRET: ${{ secrets.APPS_SCRIPT_SECRET }}
+        run: node src/notify-pending.js
