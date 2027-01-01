@@ -7,7 +7,13 @@ const EDITORIAL_CFG = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, "../config/editorial.json"), "utf8")
 );
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const GEMINI_FALLBACK_MODELS = [
+  GEMINI_MODEL,
+  "gemini-3.5-flash-lite",
+  "gemini-3-flash-preview",
+  "gemini-flash-latest",
+].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
 const RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -156,29 +162,39 @@ RÈGLES ÉDITORIALES ABSOLUES (ZÉRO TOLÉRANCE) :
     candidates: candidatePayload,
   });
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    signal: AbortSignal.timeout(45000),
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-      generationConfig: {
-        temperature: 0.2,
-        responseMimeType: "application/json",
-        responseSchema: RESPONSE_SCHEMA,
-      },
-    }),
+  const requestBody = JSON.stringify({
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+    generationConfig: {
+      temperature: 0.2,
+      responseMimeType: "application/json",
+      responseSchema: RESPONSE_SCHEMA,
+    },
   });
 
-  if (!res.ok) {
+  let data = null;
+  let lastErr = null;
+  for (const model of GEMINI_FALLBACK_MODELS) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(45000),
+      body: requestBody,
+    });
+    if (res.ok) {
+      data = await res.json();
+      break;
+    }
     const errBody = await res.text();
-    throw new Error(`Gemini API HTTP ${res.status}: ${errBody.slice(0, 300)}`);
+    lastErr = new Error(`Gemini API (${model}) HTTP ${res.status}: ${errBody.slice(0, 300)}`);
+    if (![404, 429, 500, 503].includes(res.status)) {
+      throw lastErr;
+    }
   }
-
-  const data = await res.json();
+  if (!data) {
+    throw lastErr || new Error("Tous les modeles Gemini ont echoue.");
+  }
   const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawText) {
     throw new Error("Reponse vide de Gemini API.");
