@@ -46,14 +46,17 @@ function highlightHeadline(headline = "", highlightWord = "") {
 
 function formatDateCet(iso) {
   try {
-    return new Intl.DateTimeFormat("fr-FR", {
-      timeZone: "Europe/Paris",
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(iso || Date.now()));
+    return (
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "Europe/Paris",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(new Date(iso || Date.now())) + " CET"
+    );
   } catch {
     return "";
   }
@@ -67,13 +70,13 @@ function resolvePhotoFallback(proposal, cat) {
 }
 
 function renderReliabilityTag(p) {
-  if (p.clubConfirmed || p.reliability === "OFFICIEL") {
-    return `<span class="press-tag tag-official">${lucideIcon("badge-check", { size: 18, strokeWidth: 2.4 })} OFFICIEL</span>`;
+  if (p.clubConfirmed || p.reliability === "OFFICIEL" || p.reliability === "OFFICIAL") {
+    return `<span class="press-tag tag-official">${lucideIcon("badge-check", { size: 18, strokeWidth: 2.4 })} OFFICIAL</span>`;
   }
-  if (String(p.reliability || "").includes("RECOUP")) {
-    return `<span class="press-tag tag-press">${lucideIcon("newspaper", { size: 17, strokeWidth: 2.2 })} INFO PRESSE</span>`;
+  if (String(p.reliability || "").includes("RECOUP") || String(p.reliability || "").includes("REPORT")) {
+    return `<span class="press-tag tag-press">${lucideIcon("newspaper", { size: 17, strokeWidth: 2.2 })} PRESS REPORT</span>`;
   }
-  return `<span class="press-tag tag-rumor">${lucideIcon("alert-triangle", { size: 17, strokeWidth: 2.3 })} RUMEUR • NON CONFIRMÉ</span>`;
+  return `<span class="press-tag tag-rumor">${lucideIcon("alert-triangle", { size: 17, strokeWidth: 2.3 })} RUMOR • UNCONFIRMED</span>`;
 }
 
 function renderBreaking(p) {
@@ -105,8 +108,8 @@ function renderTransferOfficial(p) {
   return `
     <div class="editorial-bottom">
       <div class="tag-row">
-        <span class="cat-flag flag-white">${lucideIcon("badge-check", { size: 20, color: "#DC052D", strokeWidth: 2.5 })} TRANSFERT OFFICIEL</span>
-        <span class="press-tag tag-official">${lucideIcon("arrow-left-right", { size: 17, strokeWidth: 2.3 })} COMMUNIQUÉ CLUB</span>
+        <span class="cat-flag flag-white">${lucideIcon("badge-check", { size: 20, color: "#DC052D", strokeWidth: 2.5 })} OFFICIAL TRANSFER</span>
+        <span class="press-tag tag-official">${lucideIcon("arrow-left-right", { size: 17, strokeWidth: 2.3 })} CLUB STATEMENT</span>
       </div>
       ${p.kicker ? `<div class="eyebrow">${esc(p.kicker)}</div>` : ""}
       <h1 class="title-giant">${esc(player)}</h1>
@@ -115,12 +118,12 @@ function renderTransferOfficial(p) {
       <p class="deck">${esc(p.subheadline)}</p>
       <div class="spec-strip cols-3">
         <div class="spec-cell">
-          <div class="spec-k">Poste / Équipe</div>
+          <div class="spec-k">Position / Role</div>
           <div class="spec-v">${esc(m.playerPosition || "FC Bayern")}</div>
         </div>
         <div class="spec-cell accent">
-          <div class="spec-k">Opération</div>
-          <div class="spec-v">${esc(m.contractOrFee || "Confirmé")}</div>
+          <div class="spec-k">Deal</div>
+          <div class="spec-v">${esc(m.contractOrFee || "Confirmed")}</div>
         </div>
         <div class="spec-cell">
           <div class="spec-k">Club</div>
@@ -136,8 +139,8 @@ function renderTransferRumor(p) {
   return `
     <div class="editorial-bottom">
       <div class="tag-row">
-        <span class="cat-flag flag-amber">${lucideIcon("arrow-left-right", { size: 19, color: "#0B0B0F", strokeWidth: 2.4 })} RUMEUR MERCATO</span>
-        <span class="press-tag tag-rumor">${lucideIcon("alert-triangle", { size: 17, strokeWidth: 2.3 })} NON CONFIRMÉ PAR LE CLUB</span>
+        <span class="cat-flag flag-amber">${lucideIcon("arrow-left-right", { size: 19, color: "#0B0B0F", strokeWidth: 2.4 })} TRANSFER RUMOR</span>
+        <span class="press-tag tag-rumor">${lucideIcon("alert-triangle", { size: 17, strokeWidth: 2.3 })} UNCONFIRMED BY CLUB</span>
       </div>
       ${p.kicker ? `<div class="eyebrow">${esc(p.kicker)}</div>` : ""}
       <h1 class="title-poster">${highlightHeadline(p.headline, p.highlightWord)}</h1>
@@ -145,12 +148,12 @@ function renderTransferRumor(p) {
       <p class="deck">${esc(p.subheadline)}</p>
       <div class="spec-strip cols-2">
         <div class="spec-cell">
-          <div class="spec-k">Joueur évoqué</div>
-          <div class="spec-v">${esc(m.playerName || p.highlightWord || "Mercato")}</div>
+          <div class="spec-k">Linked Player</div>
+          <div class="spec-v">${esc(m.playerName || p.highlightWord || "Transfer Target")}</div>
         </div>
         <div class="spec-cell">
-          <div class="spec-k">Situation</div>
-          <div class="spec-v">${esc(m.otherClub || m.contractOrFee || "Piste presse")}</div>
+          <div class="spec-k">Status</div>
+          <div class="spec-v">${esc(m.otherClub || m.contractOrFee || "Reported Interest")}</div>
         </div>
       </div>
     </div>
@@ -164,7 +167,7 @@ function renderInjury(p) {
       <div class="tag-row">
         <span class="cat-flag flag-medical">
           <span class="med-square">${lucideIcon("cross", { size: 18, color: "#DC052D", strokeWidth: 2.8 })}</span>
-          POINT MÉDICAL
+          INJURY UPDATE
         </span>
         ${renderReliabilityTag(p)}
       </div>
@@ -174,12 +177,12 @@ function renderInjury(p) {
       <p class="deck">${esc(p.subheadline)}</p>
       <div class="spec-strip cols-2">
         <div class="spec-cell">
-          <div class="spec-k">${lucideIcon("heart-pulse", { size: 16, color: "#DC052D", strokeWidth: 2.3 })} Joueur &amp; diagnostic</div>
-          <div class="spec-v">${esc([m.playerName, m.injuryType].filter(Boolean).join(" — ") || "En attente d'examens")}</div>
+          <div class="spec-k">${lucideIcon("heart-pulse", { size: 16, color: "#DC052D", strokeWidth: 2.3 })} Player &amp; Diagnosis</div>
+          <div class="spec-v">${esc([m.playerName, m.injuryType].filter(Boolean).join(" — ") || "Pending medical scans")}</div>
         </div>
         <div class="spec-cell accent">
-          <div class="spec-k">${lucideIcon("clock", { size: 16, color: "#FFFFFF", strokeWidth: 2.3 })} Indisponibilité</div>
-          <div class="spec-v">${esc(m.injuryDuration || "À confirmer")}</div>
+          <div class="spec-k">${lucideIcon("clock", { size: 16, color: "#FFFFFF", strokeWidth: 2.3 })} Expected Return</div>
+          <div class="spec-v">${esc(m.injuryDuration || "TBC")}</div>
         </div>
       </div>
     </div>
@@ -189,13 +192,13 @@ function renderInjury(p) {
 function renderMatchday(p) {
   const m = p.visualMeta || {};
   const home = m.homeTeam || "FC BAYERN";
-  const away = m.awayTeam || "ADVERSAIRE";
+  const away = m.awayTeam || "OPPONENT";
   return `
     <div class="match-center">
       <div class="tag-row center-row">
         <span class="cat-flag flag-red">${lucideIcon("trophy", { size: 19, strokeWidth: 2.2 })} ${esc(m.competition || "MATCHDAY")}</span>
       </div>
-      <div class="match-watermark">JOUR DE MATCH</div>
+      <div class="match-watermark">MATCHDAY</div>
       <div class="fixture-block">
         <div class="fixture-team bayern-side">${esc(home)}</div>
         <div class="fixture-vs">VS</div>
@@ -204,15 +207,15 @@ function renderMatchday(p) {
       <p class="deck center-deck">${esc(p.subheadline)}</p>
       <div class="spec-strip cols-3">
         <div class="spec-cell accent">
-          <div class="spec-k">${lucideIcon("clock", { size: 16, color: "#FFFFFF", strokeWidth: 2.3 })} Coup d'envoi</div>
-          <div class="spec-v">${esc(m.matchDateTime || p.suggestedTimeCet || "18h30 CET")}</div>
+          <div class="spec-k">${lucideIcon("clock", { size: 16, color: "#FFFFFF", strokeWidth: 2.3 })} Kick-Off</div>
+          <div class="spec-v">${esc(m.matchDateTime || p.suggestedTimeCet || "18:30 CET")}</div>
         </div>
         <div class="spec-cell">
-          <div class="spec-k">${lucideIcon("map-pin", { size: 16, color: "#DC052D", strokeWidth: 2.3 })} Stade</div>
+          <div class="spec-k">${lucideIcon("map-pin", { size: 16, color: "#DC052D", strokeWidth: 2.3 })} Stadium</div>
           <div class="spec-v">${esc(m.stadium || "Allianz Arena")}</div>
         </div>
         <div class="spec-cell">
-          <div class="spec-k">${lucideIcon("calendar", { size: 16, color: "#DC052D", strokeWidth: 2.3 })} Compétition</div>
+          <div class="spec-k">${lucideIcon("calendar", { size: 16, color: "#DC052D", strokeWidth: 2.3 })} Competition</div>
           <div class="spec-v">${esc(m.competition || "Bundesliga")}</div>
         </div>
       </div>
@@ -223,14 +226,14 @@ function renderMatchday(p) {
 function renderResult(p) {
   const m = p.visualMeta || {};
   const home = m.homeTeam || "FC BAYERN";
-  const away = m.awayTeam || "ADVERSAIRE";
+  const away = m.awayTeam || "OPPONENT";
   const sH = m.scoreHome ?? "-";
   const sA = m.scoreAway ?? "-";
   const scorers = (m.scorers || []).filter(Boolean).slice(0, 6);
   return `
     <div class="match-center">
       <div class="tag-row center-row">
-        <span class="cat-flag flag-white">${lucideIcon("trophy", { size: 19, color: "#DC052D", strokeWidth: 2.3 })} SCORE FINAL • ${esc(m.competition || "FC BAYERN")}</span>
+        <span class="cat-flag flag-white">${lucideIcon("trophy", { size: 19, color: "#DC052D", strokeWidth: 2.3 })} FULL TIME • ${esc(m.competition || "FC BAYERN")}</span>
       </div>
       <div class="score-hero">
         <div class="score-team right">${esc(home)}</div>
@@ -246,7 +249,7 @@ function renderResult(p) {
       ${
         scorers.length
           ? `<div class="scorers-strip">
-              <span class="scorers-label">BUTEURS</span>
+              <span class="scorers-label">SCORERS</span>
               <span class="scorers-list">${scorers.map((s) => esc(s)).join(" &nbsp;•&nbsp; ")}</span>
             </div>`
           : ""
@@ -282,7 +285,7 @@ function renderLineup(p) {
       <div class="lineup-top">
         <div>
           <div class="tag-row">
-            <span class="cat-flag flag-red">${lucideIcon("users", { size: 19, strokeWidth: 2.3 })} XI TITULAIRE • ${esc(m.formation || "4-2-3-1")}</span>
+            <span class="cat-flag flag-red">${lucideIcon("users", { size: 19, strokeWidth: 2.3 })} STARTING XI • ${esc(m.formation || "4-2-3-1")}</span>
             ${renderReliabilityTag(p)}
           </div>
           <div class="lineup-sub">${esc(m.competition || p.headline)}</div>
@@ -296,7 +299,7 @@ function renderLineup(p) {
         ${playersMarkup}
       </div>
       <div class="bench-strip">
-        <span class="bench-k">${lucideIcon("users", { size: 16, color: "#DC052D", strokeWidth: 2.3 })} BANC</span>
+        <span class="bench-k">${lucideIcon("users", { size: 16, color: "#DC052D", strokeWidth: 2.3 })} BENCH</span>
         <span class="bench-v">${esc(bench.length ? bench.join("  •  ") : p.subheadline)}</span>
       </div>
     </div>
@@ -312,12 +315,12 @@ function renderStats(p) {
     statValue = shortMatch ? shortMatch[0] : statValue.slice(0, 6);
   }
   const statFontSize = statValue.length <= 3 ? 168 : statValue.length <= 5 ? 128 : 96;
-  const statLabel = m.statLabel || p.kicker || "CHIFFRE CLÉ";
+  const statLabel = m.statLabel || p.kicker || "KEY STAT";
   const bars = (m.statBars || []).slice(0, 3);
   return `
     <div class="editorial-bottom">
       <div class="tag-row">
-        <span class="cat-flag flag-red">${lucideIcon("bar-chart-3", { size: 19, strokeWidth: 2.3 })} STATISTIQUES</span>
+        <span class="cat-flag flag-red">${lucideIcon("bar-chart-3", { size: 19, strokeWidth: 2.3 })} STATS</span>
         ${renderReliabilityTag(p)}
       </div>
       <div class="stat-hero-row">
@@ -355,15 +358,15 @@ function renderQuote(p) {
   const m = p.visualMeta || {};
   const quote = m.quoteText || p.subheadline || p.headline;
   const author = m.quoteAuthor || p.highlightWord || "FC Bayern";
-  const role = m.quoteRole || p.kicker || "Déclaration";
+  const role = m.quoteRole || p.kicker || "Statement";
   return `
     <div class="editorial-bottom quote-bottom">
       <div class="tag-row">
-        <span class="cat-flag flag-white">${lucideIcon("quote", { size: 18, color: "#DC052D", strokeWidth: 2.4 })} DÉCLARATION</span>
+        <span class="cat-flag flag-white">${lucideIcon("quote", { size: 18, color: "#DC052D", strokeWidth: 2.4 })} QUOTE</span>
         ${renderReliabilityTag(p)}
       </div>
       <div class="quote-ico-wrap">${lucideIcon("quote", { size: 54, color: "#DC052D", strokeWidth: 2.2 })}</div>
-      <blockquote class="editorial-quote">« ${esc(quote)} »</blockquote>
+      <blockquote class="editorial-quote">“${esc(quote)}”</blockquote>
       <div class="quote-sig">
         <div class="sig-bar"></div>
         <div>
@@ -382,7 +385,7 @@ export function buildPostHtml(proposal) {
   const isPlayerPhoto = photo.kind === "player";
   const objPos = photo.objectPosition || (isPlayerPhoto ? "center 18%" : "center 30%");
   const photoCredit = photo.credit || "";
-  const sourceLine = proposal.sourceSummary || (proposal.sourceNames || []).join(" • ") || "Source vérifiée";
+  const sourceLine = proposal.sourceSummary || (proposal.sourceNames || []).join(" • ") || "Verified source";
   const dateLabel = formatDateCet(proposal.sourcePublishedAt);
 
   let bodyHtml;
@@ -416,7 +419,7 @@ export function buildPostHtml(proposal) {
   }
 
   return `<!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1066,8 +1069,8 @@ export function buildPostHtml(proposal) {
     <footer class="footer">
       <div class="footer-handle">@bavarois.actu</div>
       <div class="footer-source">
-        <div>Source : <strong>${esc(sourceLine)}</strong></div>
-        ${photoCredit ? `<div class="footer-credit">Photo : ${esc(photoCredit)}</div>` : ""}
+        <div>Source: <strong>${esc(sourceLine)}</strong></div>
+        ${photoCredit ? `<div class="footer-credit">Photo: ${esc(photoCredit)}</div>` : ""}
       </div>
     </footer>
   </div>

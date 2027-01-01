@@ -75,7 +75,7 @@ export async function buildCreativeFeedHtml(item) {
       resolvePersonOrStadium(item.playerLeft.name),
       resolvePersonOrStadium(item.playerRight.name),
     ]);
-    return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"/>${FONTS}<style>
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>${FONTS}<style>
       @page { size: 1080px 1350px; margin: 0; }
       ${BASE_CSS}
       .poster { position: relative; width: 1080px; height: 1350px; display: flex; flex-direction: column; justify-content: space-between; padding: 50px 58px 44px; }
@@ -110,11 +110,11 @@ export async function buildCreativeFeedHtml(item) {
           <div class="p-col"><div class="p-first">${esc(item.playerLeft.first)}</div><div class="p-last">${esc(item.playerLeft.last)}</div><div class="p-stat">${item.playerLeft.statHtml}</div></div>
           <div class="p-col right"><div class="p-first">${esc(item.playerRight.first)}</div><div class="p-last">${esc(item.playerRight.last)}</div><div class="p-stat">${item.playerRight.statHtml}</div></div>
         </div>
-        <div class="question-bar"><div class="q-text">${esc(item.question)}</div><div class="q-cta">${esc(item.cta || "Vote en comm'")}</div></div>
+        <div class="question-bar"><div class="q-text">${esc(item.question)}</div><div class="q-cta">${esc(item.cta || "Vote below")}</div></div>
       </main>
       <footer class="footer">
         <div class="footer-handle">@bavarois.actu</div>
-        <div class="footer-right"><div>Stats : <strong>${esc(item.sourceSummary)}</strong></div><div>Photos : Wikimedia Commons (CC BY-SA)</div></div>
+        <div class="footer-right"><div>Stats: <strong>${esc(item.sourceSummary)}</strong></div><div>Photos: Wikimedia Commons (CC BY-SA)</div></div>
       </footer>
     </div></body></html>`;
   }
@@ -123,7 +123,7 @@ export async function buildCreativeFeedHtml(item) {
     const cards = await Promise.all(
       item.players.slice(0, 4).map(async (p) => ({ ...p, photo: await resolvePersonOrStadium(p.name) }))
     );
-    return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"/>${FONTS}<style>
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>${FONTS}<style>
       @page { size: 1080px 1350px; margin: 0; }
       ${BASE_CSS}
       .poster { position: relative; width: 1080px; height: 1350px; display: flex; flex-direction: column; justify-content: space-between; padding: 48px 56px 42px; background: #09090C; }
@@ -152,7 +152,7 @@ export async function buildCreativeFeedHtml(item) {
       </div>
       <footer class="footer">
         <div class="footer-handle">@bavarois.actu</div>
-        <div class="footer-right"><div>Indice : <strong>${esc(item.hint || "Histoire FC Bayern")}</strong></div><div>Photos : Wikimedia Commons (CC BY-SA)</div></div>
+        <div class="footer-right"><div>Hint: <strong>${esc(item.hint || "FC Bayern History")}</strong></div><div>Photos: Wikimedia Commons (CC BY-SA)</div></div>
       </footer>
     </div></body></html>`;
   }
@@ -165,7 +165,7 @@ export async function buildCreativeFeedHtml(item) {
         items: await Promise.all(r.items.map(async (it) => ({ ...it, photo: await resolvePersonOrStadium(it.name) }))),
       }))
     );
-    return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"/>${FONTS}<style>
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>${FONTS}<style>
       @page { size: 1080px 1350px; margin: 0; }
       ${BASE_CSS}
       .poster { position: relative; width: 1080px; height: 1350px; display: flex; flex-direction: column; justify-content: space-between; padding: 46px 54px 40px; }
@@ -193,18 +193,18 @@ export async function buildCreativeFeedHtml(item) {
         <div class="budget-pill">${esc(item.badge)}</div>
       </div>
       <div class="rows">
-        ${rows.map((r) => `<div><div class="r-label">1 JOUEUR AU CHOIX • ${esc(r.role)}</div><div class="r-grid">${r.items.map((it) => `<div class="p-card"><img src="${it.photo.dataUri}"/><div class="p-scrim"></div><div class="p-price">${esc(it.price)}</div><div class="p-name">${esc(it.display || it.name)}</div></div>`).join("")}</div></div>`).join("")}
+        ${rows.map((r) => `<div><div class="r-label">PICK 1 PLAYER • ${esc(r.role)}</div><div class="r-grid">${r.items.map((it) => `<div class="p-card"><img src="${it.photo.dataUri}"/><div class="p-scrim"></div><div class="p-price">${esc(it.price)}</div><div class="p-name">${esc(it.display || it.name)}</div></div>`).join("")}</div></div>`).join("")}
       </div>
       <footer class="footer">
         <div class="footer-handle">@bavarois.actu</div>
-        <div class="footer-right"><div>Donne ton trio + le total en commentaire !</div><div>Photos : Wikimedia Commons (CC BY / CC BY-SA)</div></div>
+        <div class="footer-right"><div>Drop your trio + total in the comments!</div><div>Photos: Wikimedia Commons (CC BY / CC BY-SA)</div></div>
       </footer>
     </div></body></html>`;
   }
 
   if (item.template === "DEVINE_NUMEROS") {
     const bg = getAllianzFallback("COMPOSITION");
-    return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"/>${FONTS}<style>
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>${FONTS}<style>
       @page { size: 1080px 1350px; margin: 0; }
       ${BASE_CSS}
       .poster { position: relative; width: 1080px; height: 1350px; display: flex; flex-direction: column; justify-content: space-between; padding: 50px 60px 44px; }
@@ -237,7 +237,7 @@ export async function buildCreativeFeedHtml(item) {
       </main>
       <footer class="footer">
         <div class="footer-handle">@bavarois.actu</div>
-        <div class="footer-right"><div>Écris ton nom en commentaire !</div><div>Photo : ${esc(bg.credit)}</div></div>
+        <div class="footer-right"><div>Drop your guess in the comments!</div><div>Photo: ${esc(bg.credit)}</div></div>
       </footer>
     </div></body></html>`;
   }
@@ -245,7 +245,7 @@ export async function buildCreativeFeedHtml(item) {
   // Default: QUIZ
   const photo = await resolvePersonOrStadium(item.photoSubject || "", "MATCHDAY");
   const isPlayer = photo.kind === "player";
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"/>${FONTS}<style>
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>${FONTS}<style>
     @page { size: 1080px 1350px; margin: 0; }
     ${BASE_CSS}
     .poster { position: relative; width: 1080px; height: 1350px; display: flex; flex-direction: column; justify-content: space-between; padding: 50px 60px 44px; }
@@ -272,11 +272,11 @@ export async function buildCreativeFeedHtml(item) {
       <div class="choices">
         ${(item.choices || []).map((c) => `<div class="choice"><div class="c-letter">${esc(c.letter)}</div><div class="c-val">${esc(c.label)}</div></div>`).join("")}
       </div>
-      <div class="cta-line">${esc(item.ctaLine || "Donne ta réponse en commentaire.")}</div>
+      <div class="cta-line">${esc(item.ctaLine || "Drop your answer in the comments.")}</div>
     </main>
     <footer class="footer">
       <div class="footer-handle">@bavarois.actu</div>
-      <div class="footer-right"><div>Réponse vérifiée en légende</div><div>Photo : ${esc(photo.credit)}</div></div>
+      <div class="footer-right"><div>Verified answer in caption</div><div>Photo: ${esc(photo.credit)}</div></div>
     </footer>
   </div></body></html>`;
 }
@@ -284,7 +284,7 @@ export async function buildCreativeFeedHtml(item) {
 export async function buildStoryHtml(story) {
   const photo = await resolvePersonOrStadium(story.photoSubject || "", "MATCHDAY");
   const pos = photo.kind === "player" ? "center 18%" : "center 30%";
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"/>${FONTS}<style>
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>${FONTS}<style>
     @page { size: 1080px 1920px; margin: 0; }
     ${BASE_CSS}
     .story { position: relative; width: 1080px; height: 1920px; display: flex; flex-direction: column; justify-content: space-between; padding: 130px 64px 120px; }
@@ -299,7 +299,7 @@ export async function buildStoryHtml(story) {
   </style></head><body><div class="story">
     <div class="top-accent"></div><img class="bg" src="${photo.dataUri}"/><div class="scrim"></div>
     <header class="masthead">
-      <div class="brand"><div class="brand-slash"></div><div><div class="brand-name">BAVAROIS ACTU</div><div class="brand-meta">Format Story 9:16</div></div></div>
+      <div class="brand"><div class="brand-slash"></div><div><div class="brand-name">BAVAROIS ACTU</div><div class="brand-meta">FC Bayern Munich</div></div></div>
       <div class="series-tag">${esc(story.series)}</div>
     </header>
     <main class="body">
@@ -307,13 +307,13 @@ export async function buildStoryHtml(story) {
       <h1 class="st-title">${esc(story.headline)}</h1>
       <p class="st-sub">${esc(story.subheadline)}</p>
       <div class="sticker-zone">
-        <div class="sz-label">${esc(story.stickerHint || "INTERAGIS ICI")}</div>
-        <div class="sz-sub">${esc(story.stickerSub || "Zone réservée au sticker interactif Instagram")}</div>
+        <div class="sz-label">${esc(story.stickerHint || "INTERACT HERE")}</div>
+        <div class="sz-sub">${esc(story.stickerSub || "Reserved space for Instagram interactive sticker")}</div>
       </div>
     </main>
     <footer class="footer">
       <div class="footer-handle">@bavarois.actu</div>
-      <div class="footer-right"><div>Story interactive prête à poster</div><div>Photo : ${esc(photo.credit)}</div></div>
+      <div class="footer-right"><div>Interactive Story</div><div>Photo: ${esc(photo.credit)}</div></div>
     </footer>
   </div></body></html>`;
 }

@@ -2,7 +2,8 @@
   "brand": {
     "name": "BAVAROIS ACTU",
     "handle": "@bavarois.actu",
-    "tagline": "MÉDIA FRANCOPHONE FC BAYERN",
+    "tagline": "FC BAYERN MUNICH NEWS & MEDIA",
+    "language": "en",
     "colors": {
       "red": "#DC052D",
       "redDark": "#8F031D",
@@ -46,7 +47,7 @@
     "#FCBayern",
     "#BayernMunich",
     "#MiaSanMia",
-    "#BavaroisActu",
-    "#Bundesliga"
+    "#Bundesliga",
+    "#BavaroisActu"
   ]
 }
